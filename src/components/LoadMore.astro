@@ -1,0 +1,171 @@
+---
+interface Props {
+  nextPageUrl?: string;
+}
+
+const { nextPageUrl } = Astro.props;
+---
+
+{nextPageUrl && (
+  <div class="load-more-container" data-load-more>
+    <a href={nextPageUrl} class="button load-more-button" data-load-more-link>
+      <span data-button-label>Carregar mais</span>
+      <span aria-hidden="true">↓</span>
+    </a>
+
+    <p
+      class="load-more-status"
+      data-load-more-status
+      role="status"
+      aria-live="polite"
+    ></p>
+  </div>
+)}
+
+<script>
+  const container = document.querySelector<HTMLElement>("[data-load-more]");
+
+  const link = container?.querySelector<HTMLAnchorElement>(
+    "[data-load-more-link]",
+  );
+
+  const label = container?.querySelector<HTMLElement>("[data-button-label]");
+
+  const status = container?.querySelector<HTMLElement>(
+    "[data-load-more-status]",
+  );
+
+  const grid = document.querySelector<HTMLElement>("[data-article-grid]");
+
+  let loading = false;
+
+  if (container && link && label && status && grid) {
+    link.addEventListener("click", async (event) => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) {
+        return;
+      }
+
+      event.preventDefault();
+
+      if (loading) return;
+
+      loading = true;
+
+      label.textContent = "Carregando...";
+
+      link.setAttribute("aria-disabled", "true");
+      grid.setAttribute("aria-busy", "true");
+
+      status.textContent = "";
+
+      try {
+        const response = await fetch(link.href);
+
+        if (!response.ok) {
+          throw new Error("Falha ao carregar a página.");
+        }
+
+        const html = await response.text();
+
+        const parser = new DOMParser();
+
+        const documentPage = parser.parseFromString(html, "text/html");
+
+        const nextGrid = documentPage.querySelector("[data-article-grid]");
+
+        if (!nextGrid) {
+          throw new Error("Publicações não encontradas.");
+        }
+
+        const cards = Array.from(nextGrid.children);
+
+        if (cards.length === 0) {
+          throw new Error("Nenhuma publicação encontrada.");
+        }
+
+        for (const card of cards) {
+          grid.appendChild(document.importNode(card, true));
+        }
+
+        const nextLink = documentPage.querySelector<HTMLAnchorElement>(
+          "[data-load-more-link]",
+        );
+
+        status.textContent = `${cards.length} publicações carregadas.`;
+
+        if (nextLink) {
+          const nextHref = nextLink.getAttribute("href");
+
+          if (nextHref) {
+            link.href = new URL(nextHref, response.url).href;
+          } else {
+            link.hidden = true;
+          }
+        } else {
+          link.hidden = true;
+
+          status.textContent += " Todas as publicações foram carregadas.";
+        }
+      } catch (error) {
+        console.error(error);
+
+        status.textContent =
+          "Não foi possível carregar as publicações. Tente novamente.";
+      } finally {
+        loading = false;
+
+        label.textContent = "Carregar mais";
+
+        link.removeAttribute("aria-disabled");
+        grid.removeAttribute("aria-busy");
+      }
+    });
+  }
+</script>
+
+<style>
+  .load-more-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.75rem;
+
+    margin-top: var(--space-2xl);
+  }
+
+  .load-more-button {
+    min-width: 200px;
+    padding: 0.85rem 2rem;
+
+    clip-path: polygon(
+      8px 0,
+      100% 0,
+      100% calc(100% - 8px),
+      calc(100% - 8px) 100%,
+      0 100%,
+      0 8px
+    );
+  }
+
+  .load-more-button[aria-disabled="true"] {
+    opacity: 0.6;
+    cursor: wait;
+  }
+
+  .load-more-button[hidden] {
+    display: none;
+  }
+
+  .load-more-status {
+    margin: 0;
+
+    font-family: var(--font-heading);
+    font-size: 0.95rem;
+    color: var(--color-text-secondary);
+    text-align: center;
+  }
+
+  .load-more-status:empty {
+    display: none;
+  }
+</style>

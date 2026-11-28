@@ -1,63 +1,176 @@
-# Astro Starter Kit: Blog
+# White Umbrella
 
-```sh
-npm create astro@latest -- --template blog
-```
+![Astro](https://img.shields.io/badge/Astro-FF5D01?style=flat&logo=astro&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=flat&logo=typescript&logoColor=white)
+![GitHub Pages](https://img.shields.io/badge/GitHub%20Pages-222222?style=flat&logo=github&logoColor=white)
+![Desde 2010](https://img.shields.io/badge/Desde-2010-981f2b)
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
+O **White Umbrella** é um projeto independente dedicado ao universo dos jogos de survival horror, com foco na produção de artigos, notícias, entrevistas, traduções e na preservação de materiais relacionados ao gênero.
 
-Features:
+🌐 **[Acesse o White Umbrella](https://davifelipef.github.io/white-umbrella/)**
 
-- ✅ Minimal styling (make it your own!)
-- ✅ 100/100 Lighthouse performance
-- ✅ SEO-friendly with canonical URLs and Open Graph data
-- ✅ Sitemap support
-- ✅ RSS Feed support
-- ✅ Markdown & MDX support
+## História
 
-## 🚀 Project Structure
+Fundado em 15 de abril de 2010 por Davi Redfield e Allan "Volsung" Fernandes, o White Umbrella nasceu como uma comunidade dedicada principalmente às séries Resident Evil e Silent Hill.
 
-Inside of your Astro project, you'll see the following folders and files:
+Em 2011, o projeto expandiu sua atuação para outros jogos de terror, passando por diferentes plataformas ao longo dos anos, desde seu fórum original até o blog hospedado no WordPress.
+
+Em 2026, o White Umbrella foi reconstruído utilizando tecnologias modernas de desenvolvimento web, preservando seu acervo histórico de 366 publicações e estabelecendo uma nova base para a continuidade do projeto.
+
+Esta reconstrução é também uma homenagem à memória de Allan "Volsung" Fernandes, cofundador do White Umbrella.
+
+## Acervo
+
+O conteúdo está organizado em cinco categorias principais:
+
+- **Notícias:** anúncios, novidades e atualizações.
+- **Artigos:** análises, opiniões, teorias e curiosidades.
+- **Arquivos:** documentos e registros encontrados nos universos dos jogos.
+- **Entrevistas:** conversas com profissionais envolvidos na criação dos jogos.
+- **Traduções:** livros, guias oficiais e outros materiais traduzidos.
+
+As publicações preservam suas datas, autoria e classificações históricas, mantendo viva a memória do projeto e de seus colaboradores.
+
+## Funcionalidades
+
+- Geração estática de páginas (SSG).
+- Design responsivo.
+- Temas claro e escuro com persistência de preferência.
+- Gerenciamento de conteúdo com Markdown e MDX.
+- Coleções de conteúdo com validação de metadados.
+- Publicações em destaque.
+- Paginação com carregamento progressivo.
+- Otimização de imagens e fontes.
+- Incorporação de vídeos do YouTube sob demanda.
+- Metadados para SEO e compartilhamento em redes sociais.
+- Sitemap XML e feed RSS.
+- Implantação automatizada com GitHub Actions.
+
+## Tecnologias
+
+- [Astro](https://astro.build/)
+- [TypeScript](https://www.typescriptlang.org/)
+- JavaScript
+- HTML5
+- CSS3
+- Markdown e MDX
+- [Fontsource](https://fontsource.org/)
+- GitHub Actions
+- GitHub Pages
+
+## Estrutura do projeto
 
 ```text
+white-umbrella/
+├── .github/
+│   └── workflows/
 ├── public/
 ├── src/
-│   ├── assets/
-│   ├── components/
-│   ├── content/
-│   ├── layouts/
-│   └── pages/
+│   ├── assets/
+│   │   ├── articles/
+│   │   ├── branding/
+│   │   └── textures/
+│   ├── components/
+│   ├── content/
+│   │   └── articles/
+│   ├── data/
+│   ├── layouts/
+│   ├── pages/
+│   ├── styles/
+│   ├── utils/
+│   ├── consts.ts
+│   └── content.config.ts
 ├── astro.config.mjs
-├── README.md
 ├── package.json
-└── tsconfig.json
+├── package-lock.json
+└── README.md
 ```
 
-Astro looks for `.astro` or `.md` files in the `src/pages/` directory. Each page is exposed as a route based on its file name.
+## Executando localmente
 
-There's nothing special about `src/components/`, but that's where we like to put any Astro/React/Vue/Svelte/Preact components.
+### Pré-requisitos
 
-The `src/content/` directory contains "collections" of related Markdown and MDX documents. Use `getCollection()` to retrieve posts from `src/content/blog/`, and type-check your frontmatter using an optional schema. See [Astro's Content Collections docs](https://docs.astro.build/en/guides/content-collections/) to learn more.
+- Node.js 22.23.4 ou superior.
+- npm.
+- Git.
 
-Any static assets, like images, can be placed in the `public/` directory.
+### Instalação
 
-## 🧞 Commands
+Clone o repositório:
 
-All commands are run from the root of the project, from a terminal:
+```bash
+git clone https://github.com/davifelipef/white-umbrella.git
+cd white-umbrella
+```
 
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `npm install`             | Installs dependencies                            |
-| `npm run dev`             | Starts local dev server at `localhost:4321`      |
-| `npm run build`           | Build your production site to `./dist/`          |
-| `npm run preview`         | Preview your build locally, before deploying     |
-| `npm run astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `npm run astro -- --help` | Get help using the Astro CLI                     |
+Instale as dependências:
 
-## 👀 Want to learn more?
+```bash
+npm ci
+```
 
-Check out [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
+Inicie o servidor de desenvolvimento:
 
-## Credit
+```bash
+npm run dev
+```
 
-This theme is based off of the lovely [Bear Blog](https://github.com/HermanMartinus/bearblog/).
+Acesse:
+
+```text
+http://localhost:4321/white-umbrella/
+```
+
+### Comandos disponíveis
+
+| Comando           | Descrição                                     |
+| ----------------- | --------------------------------------------- |
+| `npm ci`          | Instala as dependências                       |
+| `npm run dev`     | Inicia o servidor de desenvolvimento          |
+| `npm run build`   | Gera a versão estática de produção            |
+| `npm run preview` | Visualiza a versão de produção                |
+| `npx astro sync`  | Sincroniza os tipos e as coleções de conteúdo |
+
+## Implantação
+
+O projeto foi configurado para hospedagem no GitHub Pages, com compilação e implantação automatizadas por meio do GitHub Actions.
+
+## Roadmap
+
+- [x] Reconstrução da identidade visual.
+- [x] Desenvolvimento da estrutura principal.
+- [x] Migração do acervo histórico.
+- [x] Implementação dos temas claro e escuro.
+- [x] Implementação das páginas institucionais.
+- [x] Paginação com carregamento progressivo.
+- [x] Otimização inicial de desempenho e SEO.
+- [ ] Armazenamento local das imagens do acervo.
+- [ ] Páginas de franquias, jogos e coleções.
+- [ ] Sistema de busca.
+- [ ] Integração com ferramentas de analytics.
+- [ ] Revisão e validação final do acervo.
+
+## Preservação histórica
+
+As plataformas anteriores permanecem como registros da trajetória do White Umbrella:
+
+- [Fórum original](https://whiteumbrella.forumeiros.com/)
+- [White Umbrella Files — WordPress](https://whiteumbrellafiles.wordpress.com/)
+
+## Créditos
+
+O White Umbrella é resultado do trabalho de diversas pessoas que contribuíram com artigos, traduções, pesquisas, entrevistas e outros materiais ao longo de sua história.
+
+A relação completa dos colaboradores está disponível na [página de créditos](https://davifelipef.github.io/white-umbrella/creditos/).
+
+## Direitos autorais
+
+O White Umbrella é um projeto independente, produzido por fãs e sem afiliação oficial com as empresas responsáveis pelos jogos abordados.
+
+As marcas, personagens, imagens e demais propriedades intelectuais pertencem aos seus respectivos titulares.
+
+---
+
+**White Umbrella — Desde 2010.**
+
+_In memoriam Allan "Volsung" Fernandes._

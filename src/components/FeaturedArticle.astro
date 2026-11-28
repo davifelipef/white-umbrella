@@ -1,0 +1,144 @@
+---
+import ArticleImage from "./ArticleImage.astro";
+import ArticleMeta from "./ArticleMeta.astro";
+
+import { getArticleUrl } from "../utils/articles";
+import type { Article } from "../utils/articles";
+
+import { getCategoryUrl } from "../data/categories";
+
+interface Props {
+  article: Article;
+}
+
+const { article } = Astro.props;
+const url = getArticleUrl(article);
+---
+
+<article class="featured-article">
+  <a href={url} class="featured-image" aria-label={article.data.title}>
+    <ArticleImage article={article} priority />
+  </a>
+
+  <div class="featured-content">
+    <div class="featured-label">
+      <a href={getCategoryUrl(article.data.category)}>
+        {article.data.category}
+      </a>
+      <span class="separator">/</span>
+      <span>Destaque</span>
+    </div>
+
+    <h1>
+      <a href={url}>{article.data.title}</a>
+    </h1>
+
+    <p class="featured-description">{article.data.description}</p>
+
+    <ArticleMeta article={article} />
+
+    <a href={url} class="button featured-button">
+      Ler artigo
+      <span aria-hidden="true">→</span>
+    </a>
+  </div>
+</article>
+
+<style>
+  .featured-article {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    gap: clamp(1.5rem, 3vw, 3rem);
+    align-items: center;
+  }
+
+  .featured-image {
+    display: block;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    border: 1px solid var(--color-border);
+  }
+
+  .featured-image :global(img) {
+    transition: transform var(--transition-normal);
+  }
+
+  .featured-image:hover :global(img) {
+    transform: scale(1.035);
+  }
+
+  .featured-content {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1rem;
+  }
+
+  .featured-label {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+
+    font-family: var(--font-heading);
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--color-accent);
+  }
+
+  .featured-label a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .featured-label a:hover {
+    text-decoration: underline;
+  }
+
+  .separator {
+    color: var(--color-text-secondary);
+  }
+
+  h1 {
+    margin: 0;
+    font-size: clamp(2.25rem, 3.6vw, 4rem);
+    text-transform: uppercase;
+  }
+
+  h1 a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  h1 a:hover {
+    color: var(--color-accent);
+  }
+
+  .featured-description {
+    margin: 0;
+    font-size: 1.1rem;
+    line-height: 1.6;
+    color: var(--color-text-secondary);
+
+    display: -webkit-box;
+    -webkit-line-clamp: 4;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .featured-button {
+    margin-top: 0.5rem;
+  }
+
+  @media (max-width: 768px) {
+    .featured-article {
+      grid-template-columns: 1fr;
+      gap: 1.5rem;
+    }
+
+    .featured-image {
+      aspect-ratio: 16 / 9;
+    }
+  }
+</style>

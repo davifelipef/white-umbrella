@@ -1,0 +1,130 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import ArticleGrid from "../../components/ArticleGrid.astro";
+import LoadMore from "../../components/LoadMore.astro";
+
+import { getPublishedArticles, getFeaturedArticle } from "../../utils/articles";
+
+import { SITE_TITLE, ARTICLES_PER_PAGE } from "../../consts";
+
+import type { GetStaticPaths } from "astro";
+import type { Article } from "../../utils/articles";
+
+export const getStaticPaths = (async () => {
+  const articles = await getPublishedArticles();
+
+  const featuredArticle = getFeaturedArticle(articles);
+
+  const latestArticles = articles.filter(
+    (article) => article.id !== featuredArticle?.id,
+  );
+
+  const totalPages = Math.ceil(latestArticles.length / ARTICLES_PER_PAGE);
+
+  return Array.from({ length: Math.max(0, totalPages - 1) }, (_, index) => {
+    const page = index + 2;
+
+    const start = (page - 1) * ARTICLES_PER_PAGE;
+
+    return {
+      params: {
+        page: String(page),
+      },
+
+      props: {
+        articles: latestArticles.slice(start, start + ARTICLES_PER_PAGE),
+        currentPage: page,
+        totalPages,
+      },
+    };
+  });
+}) satisfies GetStaticPaths;
+
+interface Props {
+  articles: Article[];
+  currentPage: number;
+  totalPages: number;
+}
+
+const { articles, currentPage, totalPages } = Astro.props;
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+
+const nextPageUrl =
+  currentPage < totalPages ? `${base}/pagina/${currentPage + 1}/` : undefined;
+
+const previousPageUrl =
+  currentPage === 2 ? `${base}/` : `${base}/pagina/${currentPage - 1}/`;
+---
+
+<BaseLayout
+  title={`Publicações — Página ${currentPage} | ${SITE_TITLE}`}
+  description={`Explore as publicações do White Umbrella. Página ${currentPage} do acervo.`}
+>
+  <div class="container archive-page">
+    <div class="section-heading">
+      <h1>Últimas publicações</h1>
+      <div class="section-line"></div>
+    </div>
+
+    <p class="page-indicator">
+      Página {currentPage} de {totalPages}
+    </p>
+
+    <ArticleGrid articles={articles} />
+
+    <LoadMore nextPageUrl={nextPageUrl} />
+
+    <nav class="pagination-navigation" aria-label="Paginação">
+      <a href={previousPageUrl}>← Página anterior</a>
+
+      <a href={`${base}/`}>Página inicial</a>
+    </nav>
+  </div>
+</BaseLayout>
+
+<style>
+  .archive-page {
+    padding-block: var(--space-xl);
+  }
+
+  .section-heading {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+  }
+
+  .section-heading h1 {
+    margin: 0;
+    font-size: clamp(2rem, 4vw, 3rem);
+    text-transform: uppercase;
+  }
+
+  .section-line {
+    flex: 1;
+    height: 1px;
+    background-color: var(--color-border);
+  }
+
+  .page-indicator {
+    margin-block: 0.75rem var(--space-lg);
+
+    font-family: var(--font-heading);
+    color: var(--color-text-secondary);
+  }
+
+  .pagination-navigation {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+
+    margin-top: var(--space-xl);
+
+    font-family: var(--font-heading);
+    font-weight: 600;
+  }
+
+  .pagination-navigation a {
+    text-decoration: none;
+  }
+</style>

@@ -1,0 +1,108 @@
+---
+import HeaderLink from "./HeaderLink.astro";
+import { navigation } from "../data/navigation";
+---
+
+<details class="mobile-menu">
+  <summary aria-label="Menu de navegação">
+    <svg
+      class="menu-icon"
+      width="26"
+      height="26"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+      aria-hidden="true"
+    >
+      <path d="M3 6h18 M3 12h18 M3 18h18" />
+    </svg>
+
+    <svg
+      class="close-icon"
+      width="26"
+      height="26"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+      aria-hidden="true"
+    >
+      <path d="M6 6l12 12 M18 6L6 18" />
+    </svg>
+  </summary>
+
+  <nav class="mobile-navigation" aria-label="Navegação móvel">
+    {navigation.map(({ label, href }) => (
+      <HeaderLink href={href}>{label}</HeaderLink>
+    ))}
+  </nav>
+</details>
+
+<style>
+  .mobile-menu {
+    display: none;
+  }
+
+  summary {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 42px;
+    height: 42px;
+
+    list-style: none;
+    cursor: pointer;
+
+    color: var(--color-text);
+    border: 1px solid var(--color-border);
+  }
+
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
+  summary:hover {
+    color: var(--color-accent);
+    border-color: var(--color-accent);
+  }
+
+  .close-icon {
+    display: none;
+  }
+
+  details[open] .menu-icon {
+    display: none;
+  }
+
+  details[open] .close-icon {
+    display: block;
+  }
+
+  .mobile-navigation {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    z-index: 100;
+
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+
+    padding: 1.5rem var(--container-padding);
+
+    background-color: var(--color-surface);
+    border-bottom: 2px solid var(--color-brand);
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.15);
+  }
+
+  @media (max-width: 960px) {
+    .mobile-menu {
+      display: block;
+    }
+  }
+</style>

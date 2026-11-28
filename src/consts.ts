@@ -1,5 +1,8 @@
-// Place any global data in this file.
-// You can import this data from anywhere in your site by using the `import` keyword.
+export const SITE_TITLE = 'White Umbrella';
 
-export const SITE_TITLE = 'Astro Blog';
-export const SITE_DESCRIPTION = 'Welcome to my website!';
+export const SITE_DESCRIPTION =
+    'Arquivos, documentos, traduções e artigos sobre Resident Evil, Silent Hill e outros jogos de terror.';
+
+export const SITE_LANGUAGE = 'pt-BR';
+
+export const ARTICLES_PER_PAGE = 4;

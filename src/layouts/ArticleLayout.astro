@@ -1,0 +1,349 @@
+---
+import BaseLayout from "./BaseLayout.astro";
+import ArticleImage from "../components/ArticleImage.astro";
+import ArticleMeta from "../components/ArticleMeta.astro";
+import FormattedDate from "../components/FormattedDate.astro";
+
+import type { Article } from "../utils/articles";
+import { SITE_TITLE } from "../consts";
+import { getCategoryUrl } from "../data/categories";
+
+interface Props {
+  article: Article;
+}
+
+const { article } = Astro.props;
+const { data } = article;
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+
+const categoryUrl = getCategoryUrl(data.category);
+---
+
+<BaseLayout
+  title={`${data.title} | ${SITE_TITLE}`}
+  description={data.description}
+  image={data.heroImage}
+>
+  <div class="container article-page">
+    <nav class="breadcrumb" aria-label="Navegação estrutural">
+      <a href={`${base}/`}>Início</a>
+
+      <span aria-hidden="true">/</span>
+
+      <a href={categoryUrl}>{data.category}</a>
+
+      <span aria-hidden="true">/</span>
+
+      <span aria-current="page">Publicação</span>
+    </nav>
+
+    <article class="publication">
+      <header class="publication-header">
+        <a href={categoryUrl} class="publication-category">
+          {data.category}
+        </a>
+
+        <h1>{data.title}</h1>
+
+        <ArticleMeta article={article} />
+
+        {data.updatedDate && (
+          <p class="updated-date">
+            Atualizado em
+            <FormattedDate date={data.updatedDate} />
+          </p>
+        )}
+      </header>
+
+      {(data.heroImage || data.remoteHeroImage) && (
+        <div class="publication-cover">
+          <ArticleImage article={article} priority />
+        </div>
+      )}
+
+      <div class="publication-body prose">
+        <slot />
+      </div>
+
+      <footer class="publication-footer">
+        {(data.translator || data.source) && (
+          <div class="publication-credits">
+            {data.translator && (
+              <p>
+                <strong>Tradução:</strong>
+                {data.translator}
+              </p>
+            )}
+
+            {data.source && (
+              <p>
+                <strong>Fonte:</strong>
+                {data.source}
+              </p>
+            )}
+          </div>
+        )}
+
+        {data.tags.length > 0 && (
+          <div class="publication-tags">
+            <h2>Tags</h2>
+
+            <div class="tag-list">
+              {data.tags.map((tag) => (
+                <span class="tag">{tag}</span>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {data.originalUrl && (
+          <div class="legacy-notice">
+            <p>
+              Esta publicação faz parte do acervo original do White Umbrella
+              Files.
+            </p>
+
+            <a
+              href={data.originalUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Consultar publicação original ↗
+            </a>
+          </div>
+        )}
+
+        <a href={`${base}/`} class="back-link">
+          ← Voltar para a página inicial
+        </a>
+      </footer>
+    </article>
+  </div>
+</BaseLayout>
+
+<style>
+  .article-page {
+    padding-block: var(--space-xl);
+  }
+
+  .breadcrumb {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+
+    margin-bottom: var(--space-xl);
+
+    font-family: var(--font-heading);
+    font-size: 0.95rem;
+    color: var(--color-text-secondary);
+  }
+
+  .breadcrumb a {
+    color: var(--color-text-secondary);
+    text-decoration: none;
+  }
+
+  .breadcrumb a:hover {
+    color: var(--color-accent);
+  }
+
+  .publication {
+    max-width: 1100px;
+    margin-inline: auto;
+  }
+
+  .publication-header {
+    margin-bottom: var(--space-xl);
+  }
+
+  .publication-category {
+    display: inline-block;
+    margin-bottom: 0.75rem;
+    padding: 0.25rem 0.75rem;
+
+    background-color: var(--color-brand);
+    color: var(--color-on-brand);
+
+    font-family: var(--font-heading);
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    text-decoration: none;
+  }
+
+  .publication-category:hover {
+    background-color: var(--color-brand-hover);
+    color: var(--color-on-brand);
+  }
+
+  .publication-header h1 {
+    margin-bottom: var(--space-lg);
+    font-size: clamp(2.5rem, 4.5vw, 4.5rem);
+    text-transform: uppercase;
+  }
+
+  .updated-date {
+    margin: 0.5rem 0 0;
+
+    font-family: var(--font-heading);
+    font-size: 0.9rem;
+    color: var(--color-text-secondary);
+  }
+
+  .publication-cover {
+    width: 100%;
+    margin-bottom: var(--space-xl);
+  }
+
+  .publication-cover :global(.article-image > img) {
+    width: 100%;
+    height: auto;
+    object-fit: contain;
+  }
+
+  .publication-body {
+    padding-inline: 0;
+    font-size: 1.15rem;
+    line-height: 1.85;
+  }
+
+  .publication-body :global(h2),
+  .publication-body :global(h3),
+  .publication-body :global(h4) {
+    margin-top: 2rem;
+    margin-bottom: 1rem;
+  }
+
+  .publication-body :global(img) {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    margin: 2rem auto;
+    border: 1px solid var(--color-border);
+  }
+
+  .publication-body :global(figure) {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin: 2rem 0;
+  }
+
+  .publication-body :global(figure img) {
+    margin: 0;
+  }
+
+  .publication-body :global(figcaption) {
+    max-width: 100%;
+    margin-top: 0.5rem;
+    font-size: 0.85rem;
+    font-style: italic;
+    line-height: 1.4;
+    text-align: center;
+    color: var(--color-text-secondary);
+  }
+
+  .publication-body :global(iframe) {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    margin-block: 2rem;
+    border: 0;
+  }
+
+  .publication-body :global(table) {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+  }
+
+  .publication-body :global(li) {
+    margin-bottom: 0.5rem;
+  }
+
+  .publication-footer {
+    max-width: var(--article-width);
+    margin: var(--space-2xl) auto 0;
+    padding-top: var(--space-xl);
+    border-top: 1px solid var(--color-border);
+  }
+
+  .publication-credits {
+    margin-bottom: var(--space-xl);
+    padding: var(--space-lg);
+    background-color: var(--color-surface);
+    border-left: 3px solid var(--color-accent);
+  }
+
+  .publication-credits p:last-child {
+    margin-bottom: 0;
+  }
+
+  .publication-tags {
+    margin-bottom: var(--space-xl);
+  }
+
+  .publication-tags h2 {
+    font-size: 1.5rem;
+    text-transform: uppercase;
+  }
+
+  .tag-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .tag {
+    padding: 0.3rem 0.75rem;
+
+    border: 1px solid var(--color-border);
+    background-color: var(--color-surface);
+
+    font-family: var(--font-heading);
+    font-weight: 600;
+    font-size: 0.95rem;
+  }
+
+  .legacy-notice {
+    margin-bottom: var(--space-xl);
+    padding: var(--space-lg);
+
+    border: 1px solid var(--color-border);
+    background-color: var(--color-surface);
+
+    font-size: 0.9rem;
+    color: var(--color-text-secondary);
+  }
+
+  .legacy-notice p {
+    margin-bottom: 0.5rem;
+  }
+
+  .back-link {
+    font-family: var(--font-heading);
+    font-size: 1.1rem;
+    font-weight: 700;
+    text-decoration: none;
+    text-transform: uppercase;
+  }
+
+  @media (max-width: 600px) {
+    .publication-body {
+      font-size: 1.05rem;
+      line-height: 1.75;
+    }
+
+    .publication-cover {
+      margin-bottom: var(--space-xl);
+    }
+
+    .breadcrumb {
+      font-size: 0.85rem;
+    }
+  }
+</style>

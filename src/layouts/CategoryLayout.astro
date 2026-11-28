@@ -1,0 +1,206 @@
+---
+import BaseLayout from "./BaseLayout.astro";
+import ArticleGrid from "../components/ArticleGrid.astro";
+import LoadMore from "../components/LoadMore.astro";
+
+import type { Category } from "../data/categories";
+import type { Article } from "../utils/articles";
+
+import { SITE_TITLE } from "../consts";
+
+interface Props {
+  category: Category;
+  articles: Article[];
+  totalArticles: number;
+  currentPage: number;
+  totalPages: number;
+}
+
+const { category, articles, totalArticles, currentPage, totalPages } =
+  Astro.props;
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+
+const categoryUrl = `${base}/${category.slug}/`;
+
+const nextPageUrl =
+  currentPage < totalPages
+    ? `${categoryUrl}pagina/${currentPage + 1}/`
+    : undefined;
+
+const previousPageUrl =
+  currentPage > 2 ? `${categoryUrl}pagina/${currentPage - 1}/` : categoryUrl;
+
+const pageTitle =
+  currentPage === 1
+    ? `${category.name} | ${SITE_TITLE}`
+    : `${category.name} — Página ${currentPage} | ${SITE_TITLE}`;
+
+const pageDescription =
+  currentPage === 1
+    ? category.description
+    : `${category.description} Página ${currentPage}.`;
+---
+
+<BaseLayout title={pageTitle} description={pageDescription}>
+  <div class="container category-page">
+    <nav class="breadcrumb" aria-label="Navegação estrutural">
+      <a href={`${base}/`}>Início</a>
+
+      <span aria-hidden="true">/</span>
+
+      {currentPage === 1 ? (
+        <span aria-current="page">{category.name}</span>
+      ) : (
+        <>
+          <a href={categoryUrl}>{category.name}</a>
+
+          <span aria-hidden="true">/</span>
+
+          <span aria-current="page">Página {currentPage}</span>
+        </>
+      )}
+    </nav>
+
+    <header class="category-header">
+      <h1>{category.name}</h1>
+
+      <p class="category-description">{category.description}</p>
+
+      <div class="category-information">
+        <span>
+          {totalArticles} {totalArticles === 1 ? "publicação" : "publicações"}
+        </span>
+
+        {currentPage > 1 && (
+          <span>
+            Página {currentPage} de {totalPages}
+          </span>
+        )}
+      </div>
+    </header>
+
+    {articles.length > 0 ? (
+      <>
+        <ArticleGrid articles={articles} />
+
+        <LoadMore nextPageUrl={nextPageUrl} />
+      </>
+    ) : (
+      <div class="empty-category">
+        <h2>Nenhuma publicação disponível</h2>
+
+        <p>Novos conteúdos serão adicionados a esta categoria em breve.</p>
+
+        <a href={`${base}/`} class="button">
+          Voltar para o início
+        </a>
+      </div>
+    )}
+
+    {currentPage > 1 && (
+      <nav class="pagination-navigation" aria-label="Paginação da categoria">
+        <a href={previousPageUrl}>← Página anterior</a>
+
+        <a href={categoryUrl}>Primeira página</a>
+      </nav>
+    )}
+  </div>
+</BaseLayout>
+
+<style>
+  .category-page {
+    padding-block: var(--space-xl);
+  }
+
+  .breadcrumb {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+
+    margin-bottom: var(--space-xl);
+
+    font-family: var(--font-heading);
+    font-size: 0.95rem;
+    color: var(--color-text-secondary);
+  }
+
+  .breadcrumb a {
+    color: var(--color-text-secondary);
+    text-decoration: none;
+  }
+
+  .breadcrumb a:hover {
+    color: var(--color-accent);
+  }
+
+  .category-header {
+    margin-bottom: var(--space-xl);
+    padding-bottom: var(--space-lg);
+
+    border-bottom: 2px solid var(--color-brand);
+  }
+
+  .category-header h1 {
+    margin-bottom: var(--space-md);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  .category-description {
+    max-width: 800px;
+    margin-bottom: var(--space-md);
+
+    font-size: 1.1rem;
+    color: var(--color-text-secondary);
+  }
+
+  .category-information {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 1rem;
+
+    font-family: var(--font-heading);
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--color-text-secondary);
+  }
+
+  .empty-category {
+    padding: var(--space-2xl);
+    border: 1px solid var(--color-border);
+    background-color: var(--color-surface);
+    text-align: center;
+  }
+
+  .empty-category p {
+    color: var(--color-text-secondary);
+  }
+
+  .pagination-navigation {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+
+    margin-top: var(--space-xl);
+
+    font-family: var(--font-heading);
+    font-weight: 600;
+  }
+
+  .pagination-navigation a {
+    text-decoration: none;
+  }
+
+  @media (max-width: 600px) {
+    .category-description {
+      font-size: 1rem;
+    }
+
+    .empty-category {
+      padding: var(--space-lg);
+    }
+  }
+</style>

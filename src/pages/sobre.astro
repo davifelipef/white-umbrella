@@ -1,0 +1,489 @@
+---
+import { Image } from "astro:assets";
+
+import BaseLayout from "../layouts/BaseLayout.astro";
+
+import Logo from "../assets/branding/logo.png";
+import OriginalBanner from "../assets/branding/original-banner.jpg";
+
+import { SITE_TITLE } from "../consts";
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+---
+
+<BaseLayout
+  title={`Sobre | ${SITE_TITLE}`}
+  description="Conheça a história do White Umbrella, sua origem, seus colaboradores e a trajetória do projeto desde 2010."
+>
+  <div class="container about-page">
+    <nav class="breadcrumb" aria-label="Navegação estrutural">
+      <a href={`${base}/`}>Início</a>
+      <span aria-hidden="true">/</span>
+      <span aria-current="page">Sobre</span>
+    </nav>
+
+    <header class="about-header">
+      <span class="eyebrow">Desde 2010</span>
+
+      <h1>Sobre o White Umbrella</h1>
+
+      <p>Um projeto de fãs para fãs de survival horror.</p>
+    </header>
+
+    <div class="about-content prose">
+      <!-- Apresentação -->
+
+      <section class="about-section">
+        <h2>O White Umbrella</h2>
+
+        <p>
+          O White Umbrella é um projeto independente dedicado aos jogos de
+          survival horror, com especial atenção aos universos de Resident Evil e
+          Silent Hill.
+        </p>
+
+        <p>
+          Desde sua criação, o projeto tem como propósito produzir artigos,
+          traduzir documentos, realizar entrevistas e compartilhar informações
+          que contribuam para uma compreensão mais aprofundada desses jogos e de
+          seus universos.
+        </p>
+
+        <p>
+          Mais do que um site de notícias, o White Umbrella busca preservar
+          conteúdos e conhecimentos construídos pela comunidade de fãs ao longo
+          dos anos.
+        </p>
+      </section>
+
+      <!-- História -->
+
+      <section class="about-section">
+        <h2>Nossa história</h2>
+
+        <div class="timeline">
+          <div class="timeline-item">
+            <span class="timeline-year">2010</span>
+
+            <h3>O início de tudo</h3>
+
+            <p>
+              Em 15 de abril de 2010, Davi Redfield e Allan "Volsung" Fernandes
+              deram início às atividades do fórum White Umbrella, após diversas
+              conversas de planejamento pelo MSN.
+            </p>
+
+            <p>
+              A proposta era construir uma comunidade diferente daquelas das
+              quais haviam participado anteriormente, dedicada à produção de
+              artigos e à tradução de conteúdos sobre Resident Evil e Silent
+              Hill.
+            </p>
+          </div>
+
+          <div class="timeline-item">
+            <span class="timeline-year">2011</span>
+
+            <h3>Novos horizontes</h3>
+
+            <p>
+              Em janeiro de 2011, o White Umbrella ganhou um site com domínio
+              próprio, expandindo sua cobertura para outros jogos de terror e
+              incorporando novos colaboradores à equipe.
+            </p>
+          </div>
+
+          <div class="timeline-item">
+            <span class="timeline-year">2011–2014</span>
+
+            <h3>White Umbrella Files</h3>
+
+            <p>
+              Com o encerramento do site original, os conteúdos produzidos foram
+              transferidos para um blog no WordPress, onde novas publicações
+              continuaram sendo produzidas até meados de 2014.
+            </p>
+          </div>
+
+          <div class="timeline-item">
+            <span class="timeline-year">2022</span>
+
+            <h3>O retorno</h3>
+
+            <p>
+              Após um longo período de hiato, o White Umbrella retomou suas
+              atividades, preservando seu acervo e voltando a produzir novos
+              conteúdos.
+            </p>
+          </div>
+
+          <div class="timeline-item">
+            <span class="timeline-year">2026</span>
+
+            <h3>Uma nova etapa</h3>
+
+            <p>
+              O White Umbrella retorna com uma nova estrutura, uma identidade
+              visual renovada e o compromisso de preservar sua história e os
+              conteúdos produzidos desde sua fundação.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Homenagem -->
+
+      <section class="about-section memorial">
+        <span class="eyebrow">In memoriam</span>
+
+        <h2>Allan "Volsung" Fernandes</h2>
+
+        <p class="memorial-role">Amigo e cofundador do White Umbrella</p>
+
+        <p>
+          Allan esteve presente desde as primeiras conversas que deram origem ao
+          White Umbrella. Seus ideais, sua criatividade e sua dedicação ajudaram
+          a definir a essência do projeto.
+        </p>
+
+        <p>
+          Sua contribuição permanece presente na história e na identidade do
+          White Umbrella.
+        </p>
+
+        <blockquote>
+          <p>
+            Infelizmente, dessa vez eu não tenho mais você capitaneando o
+            projeto comigo, meu saudoso e querido Allan. Mas tenho certeza de
+            que nos veremos de novo do outro lado.
+          </p>
+
+          <cite>Davi Redfield, 2022</cite>
+        </blockquote>
+      </section>
+
+      <!-- Identidade visual -->
+
+      <section class="about-section">
+        <h2>A evolução da identidade visual</h2>
+
+        <p>
+          A nova identidade visual do White Umbrella foi desenvolvida como uma
+          releitura de suas origens, preservando os elementos que marcaram a
+          história do projeto.
+        </p>
+
+        <figure class="identity-figure">
+          <Image
+            src={OriginalBanner}
+            alt="Banner original do fórum White Umbrella"
+            format="jpg"
+            loading="lazy"
+          />
+
+          <figcaption>
+            Banner original do fórum White Umbrella, criado por Allan Fernandes.
+          </figcaption>
+        </figure>
+
+        <p>
+          As marcas de desgaste presentes na nova identidade representam
+          simbolicamente a passagem dos anos, mantendo viva a essência do
+          projeto original.
+        </p>
+
+        <figure class="identity-figure current-identity">
+          <Image
+            src={Logo}
+            alt="Identidade visual do White Umbrella de 2026"
+            width={800}
+            format="webp"
+            quality={85}
+            loading="lazy"
+          />
+
+          <figcaption>White Umbrella — identidade visual de 2026.</figcaption>
+        </figure>
+      </section>
+
+      <!-- Colaboradores -->
+
+      <section class="about-section">
+        <h2>Agradecimentos</h2>
+
+        <p>
+          O White Umbrella também é resultado do trabalho de todos aqueles que,
+          em diferentes momentos, dedicaram parte de seu tempo à produção de
+          artigos, traduções, notícias e outros conteúdos.
+        </p>
+
+        <p>
+          A todos os colaboradores, parceiros e leitores que fizeram parte dessa
+          história, nosso agradecimento.
+        </p>
+
+        <p>
+          A relação completa dos colaboradores e de suas respectivas
+          contribuições está disponível na nossa{" "}
+          <a href={`${base}/creditos/`}>página de créditos</a>.
+        </p>
+      </section>
+
+      <!-- Acervo histórico -->
+
+      <section class="about-section legacy-section">
+        <h2>Preservando nossa história</h2>
+
+        <p>
+          As plataformas anteriores fazem parte da trajetória do White Umbrella
+          e permanecem como registros de sua história.
+        </p>
+
+        <div class="legacy-links">
+          <a
+            class="button"
+            href="https://whiteumbrella.forumeiros.com/"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Fórum original ↗
+          </a>
+
+          <a
+            class="button"
+            href="https://whiteumbrellafiles.wordpress.com/"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Acervo WordPress ↗
+          </a>
+        </div>
+      </section>
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .about-page {
+    padding-block: var(--space-xl);
+  }
+
+  .breadcrumb {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-sm);
+
+    margin-bottom: var(--space-xl);
+
+    font-family: var(--font-heading);
+    font-size: 1rem;
+    color: var(--color-text-secondary);
+  }
+
+  .breadcrumb a {
+    text-decoration: none;
+  }
+
+  .about-header {
+    max-width: var(--article-width);
+    margin-inline: auto;
+    margin-bottom: var(--space-2xl);
+    padding-bottom: var(--space-xl);
+
+    border-bottom: 2px solid var(--color-brand);
+  }
+
+  .eyebrow {
+    display: block;
+    margin-bottom: var(--space-sm);
+
+    font-family: var(--font-heading);
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+
+    color: var(--color-accent);
+  }
+
+  .about-header h1 {
+    text-transform: uppercase;
+  }
+
+  .about-header p {
+    margin: 0;
+    font-size: 1.2rem;
+    color: var(--color-text-secondary);
+  }
+
+  .about-content {
+    padding-inline: 0;
+    font-size: 1.1rem;
+    line-height: 1.85;
+  }
+
+  .about-section {
+    margin-bottom: var(--space-2xl);
+  }
+
+  .about-section h2 {
+    margin-bottom: var(--space-lg);
+    text-transform: uppercase;
+  }
+
+  /* Timeline */
+
+  .timeline {
+    margin-block: var(--space-xl);
+    margin-left: 0.5rem;
+    padding-left: var(--space-xl);
+
+    border-left: 2px solid var(--color-border);
+  }
+
+  .timeline-item {
+    position: relative;
+    padding-bottom: var(--space-xl);
+  }
+
+  .timeline-item:last-child {
+    padding-bottom: 0;
+  }
+
+  .timeline-item::before {
+    content: "";
+    position: absolute;
+
+    top: 0.65rem;
+    left: calc(-1 * var(--space-xl) - 7px);
+
+    width: 12px;
+    height: 12px;
+
+    background-color: var(--color-brand);
+    border-radius: 50%;
+  }
+
+  .timeline-year {
+    display: block;
+    margin-bottom: var(--space-xs);
+
+    font-family: var(--font-heading);
+    font-size: 1.5rem;
+    font-weight: 800;
+
+    color: var(--color-accent);
+  }
+
+  .timeline-item h3 {
+    text-transform: uppercase;
+  }
+
+  .timeline-item p:last-child {
+    margin-bottom: 0;
+  }
+
+  /* Memorial */
+
+  .memorial {
+    padding: clamp(1.5rem, 4vw, 3rem);
+
+    border: 1px solid var(--color-border);
+    border-left: 4px solid var(--color-brand);
+
+    background-color: var(--color-surface);
+  }
+
+  .memorial h2 {
+    margin-bottom: var(--space-sm);
+  }
+
+  .memorial-role {
+    font-style: italic;
+    color: var(--color-text-secondary);
+  }
+
+  .memorial blockquote {
+    margin: var(--space-xl) 0 0;
+    padding: var(--space-lg) 0 0;
+
+    border: 0;
+    border-top: 1px solid var(--color-border);
+    background: transparent;
+  }
+
+  .memorial blockquote p {
+    margin-bottom: var(--space-md);
+  }
+
+  .memorial cite {
+    font-size: 0.9rem;
+    color: var(--color-text-secondary);
+  }
+
+  /* Visual Identity */
+
+  .identity-figure {
+    margin: var(--space-xl) 0;
+    padding: var(--space-lg);
+
+    border: 1px solid var(--color-border);
+    background-color: var(--color-surface);
+  }
+
+  .identity-figure img {
+    display: block;
+    width: auto;
+    max-width: 100%;
+    height: auto;
+    margin-inline: auto;
+  }
+
+  .identity-figure figcaption {
+    margin-top: var(--space-md);
+
+    text-align: center;
+    font-size: 0.85rem;
+    font-style: italic;
+    line-height: 1.5;
+
+    color: var(--color-text-secondary);
+  }
+
+  .current-identity img {
+    width: 100%;
+    max-width: 600px;
+  }
+
+  /* Legacy Links */
+
+  .legacy-section {
+    padding-top: var(--space-xl);
+    border-top: 1px solid var(--color-border);
+  }
+
+  .legacy-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-md);
+  }
+
+  @media (max-width: 600px) {
+    .about-content {
+      font-size: 1.05rem;
+    }
+
+    .about-header p {
+      font-size: 1.05rem;
+    }
+
+    .identity-figure {
+      padding: var(--space-md);
+    }
+
+    .legacy-links {
+      flex-direction: column;
+    }
+  }
+</style>

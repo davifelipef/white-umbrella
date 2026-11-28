@@ -1,0 +1,188 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { credits } from "../data/credits";
+import { SITE_TITLE } from "../consts";
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+---
+
+<BaseLayout
+  title={`Créditos | ${SITE_TITLE}`}
+  description="Conheça as pessoas e comunidades que contribuíram para a construção do acervo do White Umbrella."
+>
+  <div class="container credits-page">
+    <nav class="breadcrumb" aria-label="Navegação estrutural">
+      <a href={`${base}/`}>Início</a>
+      <span aria-hidden="true">/</span>
+      <span aria-current="page">Créditos</span>
+    </nav>
+
+    <header class="credits-header">
+      <span class="eyebrow">White Umbrella</span>
+
+      <h1>Créditos</h1>
+
+      <p>
+        Aqui estão listadas todas as pessoas que contribuíram com conteúdos para
+        o White Umbrella.
+      </p>
+    </header>
+
+    <section aria-label="Colaboradores do White Umbrella">
+      <p class="credits-count">{credits.length} registros de contribuição</p>
+
+      <ul class="credits-grid">
+        {credits.map((credit) => (
+          <li class="credit-card">
+            <h2>{credit.name}</h2>
+
+            {credit.affiliation && (
+              <p class="credit-affiliation">{credit.affiliation}</p>
+            )}
+
+            <p class="credit-contribution">{credit.contribution}</p>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <footer class="credits-footer">
+      <p>
+        A todos que dedicaram parte de seu tempo à construção deste projeto,
+        nosso sincero agradecimento.
+      </p>
+
+      <a href={`${base}/sobre/`} class="back-link">
+        ← Conheça a nossa história
+      </a>
+    </footer>
+  </div>
+</BaseLayout>
+
+<style>
+  .credits-page {
+    max-width: 1100px;
+    padding-block: var(--space-xl);
+  }
+
+  .breadcrumb {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-sm);
+    margin-bottom: var(--space-xl);
+    font-family: var(--font-heading);
+    color: var(--color-text-secondary);
+  }
+
+  .breadcrumb a {
+    text-decoration: none;
+  }
+
+  .breadcrumb a:hover {
+    text-decoration: underline;
+  }
+
+  .credits-header {
+    margin-bottom: var(--space-xl);
+    padding-bottom: var(--space-lg);
+    border-bottom: 2px solid var(--color-brand);
+  }
+
+  .eyebrow {
+    display: block;
+    margin-bottom: var(--space-sm);
+    font-family: var(--font-heading);
+    font-size: 0.95rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--color-accent);
+  }
+
+  .credits-header h1 {
+    text-transform: uppercase;
+  }
+
+  .credits-header p {
+    margin-bottom: 0;
+    font-size: 1.15rem;
+    color: var(--color-text-secondary);
+  }
+
+  .credits-count {
+    font-family: var(--font-heading);
+    font-weight: 600;
+    color: var(--color-text-secondary);
+  }
+
+  .credits-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-md);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .credit-card {
+    padding: var(--space-lg);
+    border: 1px solid var(--color-border);
+    background-color: var(--color-surface);
+  }
+
+  .credit-card h2 {
+    margin-bottom: var(--space-xs);
+    font-size: 1.5rem;
+    text-transform: uppercase;
+  }
+
+  .credit-affiliation {
+    margin-bottom: var(--space-sm);
+    font-family: var(--font-heading);
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--color-accent);
+  }
+
+  .credit-contribution {
+    margin-bottom: 0;
+    line-height: 1.65;
+  }
+
+  .credits-footer {
+    margin-top: var(--space-2xl);
+    padding-top: var(--space-xl);
+    border-top: 1px solid var(--color-border);
+  }
+
+  .credits-footer p {
+    color: var(--color-text-secondary);
+    font-style: italic;
+  }
+
+  .back-link {
+    font-family: var(--font-heading);
+    font-size: 1.1rem;
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  .back-link:hover {
+    text-decoration: underline;
+  }
+
+  @media (max-width: 600px) {
+    .credits-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .credit-card {
+      padding: var(--space-md);
+    }
+
+    .credits-header p {
+      font-size: 1.05rem;
+    }
+  }
+</style>

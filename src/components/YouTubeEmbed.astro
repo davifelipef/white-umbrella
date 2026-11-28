@@ -1,0 +1,189 @@
+---
+interface Props {
+  id: string;
+  title?: string;
+  thumbnail?: string;
+}
+
+const {
+  id,
+  title = "Vídeo do YouTube",
+  thumbnail = `https://i.ytimg.com/vi/${id}/hqdefault.jpg`,
+} = Astro.props;
+
+const videoUrl = `https://www.youtube.com/watch?v=${id}`;
+---
+
+<div
+  class="youtube-embed"
+  data-youtube-embed
+  data-video-id={id}
+  data-video-title={title}
+>
+  <a
+    class="youtube-trigger"
+    href={videoUrl}
+    aria-label={`Reproduzir: ${title}`}
+    target="_blank"
+    rel="noopener noreferrer"
+  >
+    <img
+      src={thumbnail}
+      alt=""
+      width="480"
+      height="360"
+      loading="lazy"
+      decoding="async"
+    />
+
+    <span class="youtube-overlay" aria-hidden="true"></span>
+
+    <span class="youtube-play" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="currentColor">
+        <path d="M8 5v14l11-7z" />
+      </svg>
+    </span>
+
+    <span class="youtube-title" aria-hidden="true">
+      {title}
+    </span>
+  </a>
+</div>
+
+<script>
+  document.addEventListener("click", (event) => {
+    if (!(event.target instanceof Element)) return;
+
+    const trigger = event.target.closest(".youtube-trigger");
+
+    if (!trigger) return;
+
+    if (
+      event instanceof MouseEvent &&
+      (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey)
+    )
+      return;
+
+    const container = trigger.closest<HTMLElement>("[data-youtube-embed]");
+
+    if (!container) return;
+
+    const { videoId, videoTitle } = container.dataset;
+
+    if (!videoId || !/^[a-zA-Z0-9_-]{11}$/.test(videoId)) return;
+
+    event.preventDefault();
+
+    const iframe = document.createElement("iframe");
+
+    iframe.src = `https://www.youtube-nocookie.com/embed/${videoId}?autoplay=1`;
+
+    iframe.title = videoTitle || "Vídeo do YouTube";
+
+    iframe.allow =
+      "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
+
+    iframe.referrerPolicy = "strict-origin-when-cross-origin";
+    iframe.allowFullscreen = true;
+
+    container.replaceChildren(iframe);
+
+    iframe.focus();
+  });
+</script>
+
+<style>
+  .youtube-embed {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    margin-block: var(--space-xl);
+    overflow: hidden;
+    background-color: #111;
+    border: 1px solid var(--color-border);
+  }
+
+  .youtube-trigger {
+    position: absolute;
+    inset: 0;
+    display: block;
+    overflow: hidden;
+    text-decoration: none;
+    color: #fff;
+  }
+
+  .youtube-trigger img {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    border: 0;
+    object-fit: cover;
+    transition: transform var(--transition-normal);
+  }
+
+  .youtube-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      to bottom,
+      rgba(0, 0, 0, 0.65),
+      transparent 35%,
+      transparent 65%,
+      rgba(0, 0, 0, 0.45)
+    );
+  }
+
+  .youtube-title {
+    position: absolute;
+    top: var(--space-md);
+    left: var(--space-md);
+    right: var(--space-md);
+    font-family: var(--font-heading);
+    font-size: clamp(1rem, 2vw, 1.4rem);
+    font-weight: 600;
+    line-height: 1.2;
+    color: #fff;
+  }
+
+  .youtube-play {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 72px;
+    height: 50px;
+    transform: translate(-50%, -50%);
+    background-color: var(--color-brand);
+    color: #fff;
+    border-radius: 6px;
+    transition: background-color var(--transition-fast);
+  }
+
+  .youtube-play svg {
+    width: 32px;
+    height: 32px;
+  }
+
+  .youtube-trigger:hover img {
+    transform: scale(1.025);
+  }
+
+  .youtube-trigger:hover .youtube-play {
+    background-color: var(--color-brand-hover);
+  }
+
+  .youtube-trigger:focus-visible {
+    outline: 3px solid var(--color-accent);
+    outline-offset: -3px;
+  }
+
+  .youtube-embed :global(iframe) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    border: 0;
+  }
+</style>

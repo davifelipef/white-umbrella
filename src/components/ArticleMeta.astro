@@ -1,0 +1,43 @@
+---
+import FormattedDate from "./FormattedDate.astro";
+import { getReadingTime } from "../utils/articles";
+import type { Article } from "../utils/articles";
+
+interface Props {
+  article: Article;
+}
+
+const { article } = Astro.props;
+
+const readingTime = getReadingTime(article.body ?? "");
+---
+
+<div class="article-meta">
+  <span>
+    <FormattedDate date={article.data.pubDate} />
+  </span>
+
+  <span>{article.data.author}</span>
+
+  <span>{readingTime} min de leitura</span>
+</div>
+
+<style>
+  .article-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 0.6rem;
+
+    font-family: var(--font-heading);
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--color-text-secondary);
+  }
+
+  .article-meta span:not(:last-child)::after {
+    content: "•";
+    margin-left: 0.6rem;
+    color: var(--color-accent);
+  }
+</style>
