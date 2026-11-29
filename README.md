@@ -11,13 +11,13 @@ O **White Umbrella** é um projeto independente dedicado ao universo dos jogos d
 
 ## História
 
-Fundado em 15 de abril de 2010 por Davi Redfield e Allan "Volsung" Fernandes, o White Umbrella nasceu como uma comunidade dedicada principalmente às séries Resident Evil e Silent Hill.
+Fundado em 15 de abril de 2010 por Davi Felipe (Davi Redfield) e Allan Fernandes (Volsung), o White Umbrella nasceu como uma comunidade dedicada principalmente às séries Resident Evil e Silent Hill.
 
 Em 2011, o projeto expandiu sua atuação para outros jogos de terror, passando por diferentes plataformas ao longo dos anos, desde seu fórum original até o blog hospedado no WordPress.
 
 Em 2026, o White Umbrella foi reconstruído utilizando tecnologias modernas de desenvolvimento web, preservando seu acervo histórico de 366 publicações e estabelecendo uma nova base para a continuidade do projeto.
 
-Esta reconstrução é também uma homenagem à memória de Allan "Volsung" Fernandes, cofundador do White Umbrella.
+Esta reconstrução é também uma homenagem à memória de Allan, cofundador do White Umbrella.
 
 ## Acervo
 
@@ -54,6 +54,7 @@ As publicações preservam suas datas, autoria e classificações históricas, m
 - HTML5
 - CSS3
 - Markdown e MDX
+- Pagefind
 - [Fontsource](https://fontsource.org/)
 - GitHub Actions
 - GitHub Pages
@@ -64,25 +65,75 @@ As publicações preservam suas datas, autoria e classificações históricas, m
 white-umbrella/
 ├── .github/
 │   └── workflows/
+│       └── deploy.yml
 ├── public/
+│   ├── favicon.ico
+│   ├── favicon-32x32.png
+│   ├── favicon-192x192.png
+│   └── apple-touch-icon.png
 ├── src/
 │   ├── assets/
 │   │   ├── articles/
 │   │   ├── branding/
+│   │   │   ├── logo.png
+│   │   │   ├── symbol.png
+│   │   │   └── original-banner.jpg
 │   │   └── textures/
+│   │       ├── light-background.webp
+│   │       └── dark-background.webp
 │   ├── components/
+│   │   ├── ArticleCard.astro
+│   │   ├── ArticleGrid.astro
+│   │   ├── ArticleImage.astro
+│   │   ├── ArticleMeta.astro
+│   │   ├── BackToTop.astro
+│   │   ├── BaseHead.astro
+│   │   ├── FeaturedArticle.astro
+│   │   ├── Footer.astro
+│   │   ├── FormattedDate.astro
+│   │   ├── Header.astro
+│   │   ├── HeaderLink.astro
+│   │   ├── LoadMore.astro
+│   │   ├── MobileMenu.astro
+│   │   ├── Search.astro
+│   │   ├── ThemeToggle.astro
+│   │   └── YouTubeEmbed.astro
 │   ├── content/
 │   │   └── articles/
 │   ├── data/
+│   │   ├── categories.ts
+│   │   ├── credits.ts
+│   │   └── navigation.ts
 │   ├── layouts/
+│   │   ├── ArticleLayout.astro
+│   │   ├── BaseLayout.astro
+│   │   └── CategoryLayout.astro
 │   ├── pages/
+│   │   ├── [category]/
+│   │   │   └── [...page].astro
+│   │   ├── pagina/
+│   │   │   └── [page].astro
+│   │   ├── publicacoes/
+│   │   │   └── [...slug].astro
+│   │   ├── busca.astro
+│   │   ├── creditos.astro
+│   │   ├── index.astro
+│   │   ├── rss.xml.js
+│   │   └── sobre.astro
 │   ├── styles/
+│   │   ├── global.css
+│   │   └── search.css
 │   ├── utils/
+│   │   ├── articles.ts
+│   │   └── search.ts
 │   ├── consts.ts
 │   └── content.config.ts
+├── .gitattributes
+├── .gitignore
 ├── astro.config.mjs
 ├── package.json
 ├── package-lock.json
+├── tsconfig.json
 └── README.md
 ```
 
@@ -146,7 +197,7 @@ O projeto foi configurado para hospedagem no GitHub Pages, com compilação e im
 - [x] Otimização inicial de desempenho e SEO.
 - [ ] Armazenamento local das imagens do acervo.
 - [ ] Páginas de franquias, jogos e coleções.
-- [ ] Sistema de busca.
+- [x] Sistema de busca.
 - [ ] Integração com ferramentas de analytics.
 - [ ] Revisão e validação final do acervo.
 
@@ -173,4 +224,4 @@ As marcas, personagens, imagens e demais propriedades intelectuais pertencem aos
 
 **White Umbrella — Desde 2010.**
 
-_In memoriam Allan "Volsung" Fernandes._
+_In memoriam Allan Fernandes._
