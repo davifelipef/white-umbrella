@@ -1,0 +1,527 @@
+---
+const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+---
+
+<div class="site-search" data-site-search data-base={base}>
+  <button
+    type="button"
+    class="search-toggle"
+    aria-label="Abrir busca"
+    aria-expanded="false"
+    aria-controls="search-panel"
+    title="Buscar"
+  >
+    <svg
+      class="search-icon"
+      xmlns="http://www.w3.org/2000/svg"
+      width="22"
+      height="22"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.8"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+    >
+      <circle cx="11" cy="11" r="8" />
+      <path d="m21 21-4.35-4.35" />
+    </svg>
+
+    <svg
+      class="close-icon"
+      xmlns="http://www.w3.org/2000/svg"
+      width="22"
+      height="22"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.8"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+    >
+      <path d="m18 6-12 12M6 6l12 12" />
+    </svg>
+  </button>
+
+  <section
+    id="search-panel"
+    class="search-panel"
+    aria-label="Busca de publicações"
+    hidden
+  >
+    <div class="search-field">
+      <label for="search-input" class="sr-only">
+        Buscar publicações
+      </label>
+
+      <input
+        id="search-input"
+        type="search"
+        placeholder="Buscar no White Umbrella..."
+        autocomplete="off"
+        spellcheck="false"
+      />
+    </div>
+
+    <p class="search-status" role="status" aria-live="polite"></p>
+
+    <div class="search-results"></div>
+  </section>
+</div>
+
+<script>
+  interface SearchResult {
+    url: string;
+    excerpt: string;
+    meta: {
+      title?: string;
+      category?: string;
+    };
+  }
+
+  interface Pagefind {
+    options(options: { baseUrl: string }): Promise<void>;
+
+    search(query: string): Promise<{
+      results: {
+        data(): Promise<SearchResult>;
+      }[];
+    }>;
+  }
+
+  const search = document.querySelector<HTMLElement>("[data-site-search]");
+
+  if (search) {
+    const base = search.dataset.base ?? "";
+
+    const toggle = search.querySelector<HTMLButtonElement>(".search-toggle")!;
+
+    const panel = search.querySelector<HTMLElement>(".search-panel")!;
+
+    const input = search.querySelector<HTMLInputElement>("#search-input")!;
+
+    const status = search.querySelector<HTMLElement>(".search-status")!;
+
+    const results = search.querySelector<HTMLElement>(".search-results")!;
+
+    let pagefindPromise: Promise<Pagefind> | undefined;
+    let debounceTimeout: number | undefined;
+    let requestId = 0;
+
+    // Load Pagefind only when needed.
+    function loadPagefind(): Promise<Pagefind> {
+      if (!pagefindPromise) {
+        const moduleUrl = `${base}/pagefind/pagefind.js`;
+
+        pagefindPromise = import(/* @vite-ignore */ moduleUrl)
+          .then(async (pagefind: Pagefind) => {
+            await pagefind.options({
+              baseUrl: `${base}/`,
+            });
+
+            return pagefind;
+          })
+          .catch((error) => {
+            pagefindPromise = undefined;
+            throw error;
+          });
+      }
+
+      return pagefindPromise;
+    }
+
+    function openSearch() {
+      panel.hidden = false;
+
+      toggle.setAttribute("aria-expanded", "true");
+      toggle.setAttribute("aria-label", "Fechar busca");
+      toggle.title = "Fechar busca";
+
+      input.focus();
+    }
+
+    function closeSearch(restoreFocus = true) {
+      panel.hidden = true;
+
+      toggle.setAttribute("aria-expanded", "false");
+      toggle.setAttribute("aria-label", "Abrir busca");
+      toggle.title = "Buscar";
+
+      if (restoreFocus) {
+        toggle.focus();
+      }
+    }
+
+    toggle.addEventListener("click", () => {
+      if (panel.hidden) {
+        openSearch();
+      } else {
+        closeSearch();
+      }
+    });
+
+    // Close with Escape.
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && !panel.hidden) {
+        closeSearch(false);
+
+        if (document.activeElement instanceof HTMLElement) {
+          document.activeElement.blur();
+        }
+      }
+    });
+
+    // Close when clicking outside.
+    document.addEventListener("click", (event) => {
+      if (
+        !panel.hidden &&
+        event.target instanceof Node &&
+        !search.contains(event.target)
+      ) {
+        closeSearch(false);
+      }
+    });
+
+    function createResult(result: SearchResult) {
+      const link = document.createElement("a");
+
+      link.className = "search-result";
+      link.href = result.url;
+
+      if (result.meta.category) {
+        const category = document.createElement("span");
+
+        category.className = "search-result-category";
+        category.textContent = result.meta.category;
+
+        link.append(category);
+      }
+
+      const title = document.createElement("h3");
+
+      title.textContent = result.meta.title ?? "Publicação";
+
+      const excerpt = document.createElement("p");
+
+      // Preserve search highlights without injecting HTML.
+      const parsed = new DOMParser().parseFromString(
+        result.excerpt,
+        "text/html",
+      );
+
+      for (const node of parsed.body.childNodes) {
+        if (node instanceof HTMLElement && node.tagName === "MARK") {
+          const mark = document.createElement("mark");
+
+          mark.textContent = node.textContent;
+          excerpt.append(mark);
+        } else {
+          excerpt.append(node.textContent ?? "");
+        }
+      }
+
+      link.append(title, excerpt);
+
+      return link;
+    }
+
+    async function performSearch(query: string, currentRequest: number) {
+      status.textContent = "Buscando...";
+
+      try {
+        const pagefind = await loadPagefind();
+        const response = await pagefind.search(query);
+
+        if (currentRequest !== requestId) {
+          return;
+        }
+
+        const total = response.results.length;
+
+        const publications = await Promise.all(
+          response.results.slice(0, 10).map((result) => result.data()),
+        );
+
+        if (currentRequest !== requestId) {
+          return;
+        }
+
+        results.replaceChildren();
+
+        if (total === 0) {
+          status.textContent = "Nenhuma publicação encontrada.";
+
+          return;
+        }
+
+        status.textContent =
+          total === 1
+            ? "1 publicação encontrada."
+            : total > 10
+              ? `${total} publicações encontradas. Exibindo as 10 primeiras.`
+              : `${total} publicações encontradas.`;
+
+        publications.forEach((publication) => {
+          results.append(createResult(publication));
+        });
+      } catch (error) {
+        if (currentRequest !== requestId) {
+          return;
+        }
+
+        results.replaceChildren();
+
+        status.textContent = "Não foi possível realizar a busca.";
+
+        console.error("Pagefind search error:", error);
+      }
+    }
+
+    input.addEventListener("input", () => {
+      window.clearTimeout(debounceTimeout);
+
+      const query = input.value.trim();
+      const currentRequest = ++requestId;
+
+      results.replaceChildren();
+      status.textContent = "";
+
+      if (query.length < 2) {
+        return;
+      }
+
+      debounceTimeout = window.setTimeout(() => {
+        performSearch(query, currentRequest);
+      }, 250);
+    });
+  }
+</script>
+
+<style>
+  .site-search {
+    display: flex;
+    align-items: center;
+  }
+
+  .search-toggle {
+    position: relative;
+
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+
+    width: 42px;
+    height: 42px;
+    padding: 0;
+
+    overflow: hidden;
+
+    border: 1px solid var(--color-border);
+    background: transparent;
+    color: var(--color-text);
+
+    transition:
+      color var(--transition-fast),
+      border-color var(--transition-fast);
+  }
+
+  .search-toggle:hover,
+  .search-toggle[aria-expanded="true"] {
+    color: var(--color-accent);
+    border-color: var(--color-accent);
+  }
+
+  /* Toggle icons */
+
+  .search-icon,
+  .close-icon {
+    position: absolute;
+    pointer-events: none;
+
+    transition:
+      opacity var(--transition-normal),
+      transform var(--transition-normal);
+  }
+
+  .search-icon {
+    opacity: 1;
+    transform: rotate(0deg) scale(1);
+  }
+
+  .close-icon {
+    opacity: 0;
+    transform: rotate(-90deg) scale(0.5);
+  }
+
+  .search-toggle[aria-expanded="true"] .search-icon {
+    opacity: 0;
+    transform: rotate(90deg) scale(0.5);
+  }
+
+  .search-toggle[aria-expanded="true"] .close-icon {
+    opacity: 1;
+    transform: rotate(0deg) scale(1);
+  }
+
+  /* Search panel */
+
+  .search-panel {
+    position: absolute;
+
+    top: 100%;
+    right: var(--container-padding);
+
+    width: min(640px, calc(100% - var(--container-padding) * 2));
+
+    padding: var(--space-lg);
+
+    background-color: var(--color-surface);
+
+    border: 1px solid var(--color-border);
+    border-top: 2px solid var(--color-brand);
+
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+
+    animation: search-entrance 200ms ease-out both;
+  }
+
+  .search-panel[hidden] {
+    display: none;
+  }
+
+  @keyframes search-entrance {
+    from {
+      opacity: 0;
+      transform: translateY(-6px);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  /* Search field */
+
+  .search-field input {
+    width: 100%;
+    padding: 0.75rem 1rem;
+
+    border: 1px solid var(--color-border);
+
+    background-color: var(--color-background);
+    color: var(--color-text);
+
+    font-family: var(--font-body);
+    font-size: 1rem;
+  }
+
+  .search-field input:focus {
+    outline: 2px solid var(--color-accent);
+    outline-offset: -2px;
+  }
+
+  .search-field input::placeholder {
+    color: var(--color-text-secondary);
+  }
+
+  /* Search status */
+
+  .search-status {
+    margin: var(--space-md) 0 0;
+
+    font-family: var(--font-heading);
+    font-size: 0.95rem;
+
+    color: var(--color-text-secondary);
+  }
+
+  .search-status:empty {
+    display: none;
+  }
+
+  /* Results */
+
+  .search-results {
+    max-height: min(60vh, 480px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .search-results:empty {
+    display: none;
+  }
+
+  .search-results :global(.search-result) {
+    display: block;
+
+    padding: var(--space-md) var(--space-xs);
+
+    border-bottom: 1px solid var(--color-border);
+
+    color: var(--color-text);
+    text-decoration: none;
+  }
+
+  .search-results :global(.search-result:last-child) {
+    border-bottom: none;
+  }
+
+  .search-results :global(.search-result-category) {
+    display: block;
+
+    margin-bottom: var(--space-xs);
+
+    font-family: var(--font-heading);
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+
+    color: var(--color-accent);
+  }
+
+  .search-results :global(.search-result h3) {
+    margin-bottom: var(--space-xs);
+
+    font-size: 1.3rem;
+    text-transform: uppercase;
+
+    transition: color var(--transition-fast);
+  }
+
+  .search-results :global(.search-result:hover h3) {
+    color: var(--color-accent);
+  }
+
+  .search-results :global(.search-result p) {
+    margin: 0;
+
+    font-size: 0.9rem;
+    line-height: 1.5;
+
+    color: var(--color-text-secondary);
+  }
+
+  .search-results :global(mark) {
+    padding: 0 0.15rem;
+
+    background-color: var(--color-brand);
+    color: var(--color-on-brand);
+  }
+
+  /* Mobile */
+
+  @media (max-width: 480px) {
+    .search-panel {
+      padding: var(--space-md);
+    }
+
+    .search-results :global(.search-result h3) {
+      font-size: 1.15rem;
+    }
+  }
+</style>

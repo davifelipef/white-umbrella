@@ -38,13 +38,17 @@ const categoryUrl = getCategoryUrl(data.category);
       <span aria-current="page">Publicação</span>
     </nav>
 
-    <article class="publication">
+    <article class="publication" data-pagefind-body>
       <header class="publication-header">
-        <a href={categoryUrl} class="publication-category">
+        <a
+          href={categoryUrl}
+          class="publication-category"
+          data-pagefind-meta="category"
+        >
           {data.category}
         </a>
 
-        <h1>{data.title}</h1>
+        <h1 data-pagefind-meta="title">{data.title}</h1>
 
         <ArticleMeta article={article} />
 
