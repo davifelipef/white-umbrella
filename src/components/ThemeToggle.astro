@@ -19,7 +19,7 @@
   >
     <path
       d="M20.9 13.35A9 9 0 0 1 10.65 3.1
-			9 9 0 1 0 20.9 13.35Z"
+      9 9 0 1 0 20.9 13.35Z"
     />
   </svg>
 
@@ -38,20 +38,23 @@
     <circle cx="12" cy="12" r="4" />
     <path
       d="M12 2v2 M12 20v2
-			M2 12h2 M20 12h2
-			M4.93 4.93l1.42 1.42
-			M17.65 17.65l1.42 1.42
-			M4.93 19.07l1.42-1.42
-			M17.65 6.35l1.42-1.42"
+      M2 12h2 M20 12h2
+      M4.93 4.93l1.42 1.42
+      M17.65 17.65l1.42 1.42
+      M4.93 19.07l1.42-1.42
+      M17.65 6.35l1.42-1.42"
     />
   </svg>
 </button>
 
 <script>
   const buttons = document.querySelectorAll<HTMLButtonElement>(".theme-toggle");
+  const root = document.documentElement;
+
+  let transitionTimeout: number | undefined;
 
   function updateLabels() {
-    const isDark = document.documentElement.dataset.theme === "dark";
+    const isDark = root.dataset.theme === "dark";
 
     const label = isDark ? "Ativar modo claro" : "Ativar modo escuro";
 
@@ -63,11 +66,17 @@
 
   buttons.forEach((button) => {
     button.addEventListener("click", () => {
-      const currentTheme = document.documentElement.dataset.theme;
-
+      const currentTheme = root.dataset.theme;
       const nextTheme = currentTheme === "dark" ? "light" : "dark";
 
-      document.documentElement.dataset.theme = nextTheme;
+      // Cancel any previous transition timeout.
+      window.clearTimeout(transitionTimeout);
+
+      // Enable theme transitions.
+      root.classList.add("theme-transition");
+
+      // Apply the new theme.
+      root.dataset.theme = nextTheme;
 
       try {
         localStorage.setItem("theme", nextTheme);
@@ -76,6 +85,11 @@
       }
 
       updateLabels();
+
+      // Disable theme transitions after completion.
+      transitionTimeout = window.setTimeout(() => {
+        root.classList.remove("theme-transition");
+      }, 400);
     });
   });
 
@@ -84,6 +98,8 @@
 
 <style>
   .theme-toggle {
+    position: relative;
+
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -91,6 +107,8 @@
     width: 42px;
     height: 42px;
     padding: 0;
+
+    overflow: hidden;
 
     border: 1px solid var(--color-border);
     background: transparent;
@@ -106,15 +124,45 @@
     border-color: var(--color-accent);
   }
 
+  /* Theme icons */
+
+  .moon-icon,
   .sun-icon {
-    display: none;
+    position: absolute;
+    pointer-events: none;
+  }
+
+  /* Light theme */
+
+  .moon-icon {
+    opacity: 1;
+    transform: rotate(0deg) scale(1);
+  }
+
+  .sun-icon {
+    opacity: 0;
+    transform: rotate(-90deg) scale(0.5);
+  }
+
+  /* Dark theme */
+
+  :global(html[data-theme="dark"]) .moon-icon {
+    opacity: 0;
+    transform: rotate(90deg) scale(0.5);
   }
 
   :global(html[data-theme="dark"]) .sun-icon {
-    display: block;
+    opacity: 1;
+    transform: rotate(0deg) scale(1);
   }
 
-  :global(html[data-theme="dark"]) .moon-icon {
-    display: none;
+  /* Icon transitions */
+
+  :global(html.theme-transition) .moon-icon,
+  :global(html.theme-transition) .sun-icon {
+    transition:
+      opacity var(--transition-theme) ease,
+      transform var(--transition-theme) ease,
+      color var(--transition-theme) ease;
   }
 </style>
