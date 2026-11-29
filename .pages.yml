@@ -1,0 +1,142 @@
+settings:
+  content:
+    merge: true
+
+content:
+  - name: articles
+    label: Publicações
+    type: collection
+    path: src/content/articles
+    format: yaml-frontmatter
+    filename: "{primary}.md"
+    exclude:
+      - "**/*.mdx"
+
+    operations:
+      rename: false
+      delete: false
+
+    view:
+      primary: title
+      fields: [title, category, pubDate, draft]
+      default:
+        sort: pubDate
+        order: desc
+
+    fields:
+      - name: title
+        label: Título
+        type: string
+        required: true
+
+      - name: description
+        label: Descrição
+        type: text
+        required: true
+
+      - name: category
+        label: Categoria
+        type: select
+        required: true
+        options:
+          values:
+            - Notícias
+            - Artigos
+            - Arquivos
+            - Entrevistas
+            - Traduções
+
+      - name: author
+        label: Autor
+        type: string
+        required: true
+        default: Davi Felipe
+
+      - name: translator
+        label: Tradutor
+        type: string
+
+      - name: source
+        label: Fonte
+        type: string
+
+      - name: pubDate
+        label: Data de publicação
+        type: date
+        required: true
+        options:
+          format: yyyy-MM-dd
+
+      - name: updatedDate
+        label: Data de atualização
+        type: date
+        options:
+          format: yyyy-MM-dd
+
+      - name: heroImage
+        label: Caminho da imagem de capa local
+        type: string
+
+      - name: remoteHeroImage
+        label: URL da imagem de capa externa
+        type: string
+
+      - name: heroImageAlt
+        label: Texto alternativo da imagem
+        type: string
+
+      - name: featured
+        label: Publicação em destaque
+        type: boolean
+        default: false
+
+      - name: draft
+        label: Rascunho
+        type: boolean
+        default: true
+
+      - name: language
+        label: Idioma
+        type: select
+        default: pt-BR
+        options:
+          values:
+            - pt-BR
+            - en
+
+      - name: franchise
+        label: Franquia
+        type: string
+
+      - name: game
+        label: Jogo
+        type: string
+
+      - name: collection
+        label: Coleção
+        type: string
+
+      - name: chapter
+        label: Capítulo
+        type: number
+
+      - name: tags
+        label: Tags
+        type: string
+        list: true
+
+      - name: originalUrl
+        label: URL da publicação original
+        type: string
+
+      - name: legacyCategories
+        label: Categorias originais
+        type: string
+        list: true
+
+      - name: body
+        label: Conteúdo da publicação
+        type: rich-text
+        options:
+          format: markdown
+          media: false
