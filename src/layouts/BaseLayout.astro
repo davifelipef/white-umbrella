@@ -11,19 +11,26 @@ interface Props {
   title?: string;
   description?: string;
   image?: ImageMetadata;
+  noindex?: boolean;
 }
 
 const {
   title = SITE_TITLE,
   description = SITE_DESCRIPTION,
   image,
+  noindex = false,
 } = Astro.props;
 ---
 
 <!doctype html>
 <html lang="pt-BR">
   <head>
-    <BaseHead title={title} description={description} image={image} />
+    <BaseHead
+      title={title}
+      description={description}
+      image={image}
+      noindex={noindex}
+    />
   </head>
 
   <body id="top">

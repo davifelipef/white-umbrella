@@ -1,0 +1,370 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { SITE_TITLE } from "../consts";
+
+import "../styles/search.css";
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+---
+
+<BaseLayout
+  title={`Busca | ${SITE_TITLE}`}
+  description="Pesquise artigos, notícias, arquivos, entrevistas e traduções do White Umbrella."
+  noindex
+>
+  <div class="container search-page">
+    <nav class="breadcrumb" aria-label="Navegação estrutural">
+      <a href={`${base}/`}>Início</a>
+      <span aria-hidden="true">/</span>
+      <span aria-current="page">Busca</span>
+    </nav>
+
+    <header class="search-page-header">
+      <h1>Resultados da busca</h1>
+
+      <p>Explore o acervo de publicações do White Umbrella.</p>
+    </header>
+
+    <form
+      class="search-form"
+      action={`${base}/busca/`}
+      method="get"
+      role="search"
+    >
+      <div class="search-field">
+        <label for="page-search-input" class="sr-only">
+          Buscar publicações
+        </label>
+
+        <input
+          id="page-search-input"
+          name="q"
+          type="search"
+          placeholder="Buscar no White Umbrella..."
+          autocomplete="off"
+          required
+          minlength="2"
+        />
+      </div>
+
+      <button type="submit" class="button">
+        Buscar
+      </button>
+    </form>
+
+    <p
+      id="page-search-status"
+      class="search-status"
+      role="status"
+      aria-live="polite"
+    ></p>
+
+    <div id="page-search-results" class="search-results"></div>
+
+    <nav
+      id="search-pagination"
+      class="search-pagination"
+      aria-label="Paginação dos resultados"
+      hidden
+    ></nav>
+
+    <noscript>
+      <p>
+        É necessário habilitar o JavaScript para realizar pesquisas no acervo.
+      </p>
+    </noscript>
+  </div>
+</BaseLayout>
+
+<script>
+  import {
+    searchPublications,
+    loadSearchResults,
+    getSearchUrl,
+    renderSearchResults,
+  } from "../utils/search";
+
+  const RESULTS_PER_PAGE = 10;
+
+  const input = document.querySelector<HTMLInputElement>("#page-search-input")!;
+
+  const status = document.querySelector<HTMLElement>("#page-search-status")!;
+
+  const results = document.querySelector<HTMLElement>("#page-search-results")!;
+
+  const pagination = document.querySelector<HTMLElement>("#search-pagination")!;
+
+  const params = new URLSearchParams(window.location.search);
+
+  const query = (params.get("q") ?? "").trim();
+
+  const requestedPage = Number(params.get("page") ?? "1");
+
+  input.value = query;
+
+  function createPageLink(
+    label: string,
+    page: number,
+    currentPage: number,
+  ): HTMLAnchorElement {
+    const link = document.createElement("a");
+
+    link.className = "pagination-link";
+    link.href = getSearchUrl(query, page);
+    link.textContent = label;
+
+    if (page === currentPage) {
+      link.classList.add("active");
+      link.setAttribute("aria-current", "page");
+    }
+
+    return link;
+  }
+
+  function createEllipsis(): HTMLSpanElement {
+    const span = document.createElement("span");
+
+    span.className = "pagination-ellipsis";
+    span.textContent = "…";
+    span.setAttribute("aria-hidden", "true");
+
+    return span;
+  }
+
+  function renderPagination(currentPage: number, totalPages: number) {
+    pagination.replaceChildren();
+    pagination.hidden = totalPages <= 1;
+
+    if (totalPages <= 1) {
+      return;
+    }
+
+    if (currentPage > 1) {
+      const previous = createPageLink("←", currentPage - 1, currentPage);
+
+      previous.setAttribute("aria-label", "Página anterior");
+
+      pagination.append(previous);
+    }
+
+    const visiblePages = new Set<number>([1, totalPages]);
+
+    for (
+      let page = Math.max(1, currentPage - 2);
+      page <= Math.min(totalPages, currentPage + 2);
+      page++
+    ) {
+      visiblePages.add(page);
+    }
+
+    const pages = [...visiblePages].sort((a, b) => a - b);
+
+    let previousPage = 0;
+
+    for (const page of pages) {
+      if (page - previousPage > 1) {
+        pagination.append(createEllipsis());
+      }
+
+      pagination.append(createPageLink(String(page), page, currentPage));
+
+      previousPage = page;
+    }
+
+    if (currentPage < totalPages) {
+      const next = createPageLink("→", currentPage + 1, currentPage);
+
+      next.setAttribute("aria-label", "Próxima página");
+
+      pagination.append(next);
+    }
+  }
+
+  async function initializeSearch() {
+    if (query.length < 2) {
+      status.textContent = "Digite pelo menos dois caracteres para pesquisar.";
+
+      return;
+    }
+
+    status.textContent = "Buscando...";
+
+    try {
+      const response = await searchPublications(query);
+
+      const total = response.length;
+
+      if (total === 0) {
+        status.textContent = `Nenhuma publicação encontrada para "${query}".`;
+
+        return;
+      }
+
+      const totalPages = Math.ceil(total / RESULTS_PER_PAGE);
+
+      const validPage =
+        Number.isSafeInteger(requestedPage) && requestedPage > 0
+          ? requestedPage
+          : 1;
+
+      const currentPage = Math.min(validPage, totalPages);
+
+      if (currentPage !== requestedPage) {
+        window.history.replaceState(null, "", getSearchUrl(query, currentPage));
+      }
+
+      const offset = (currentPage - 1) * RESULTS_PER_PAGE;
+
+      const publications = await loadSearchResults(
+        response,
+        offset,
+        RESULTS_PER_PAGE,
+      );
+
+      const first = offset + 1;
+      const last = offset + publications.length;
+
+      status.textContent =
+        total === 1
+          ? `1 publicação encontrada para "${query}".`
+          : `${total} publicações encontradas para "${query}". Exibindo ${first}–${last}.`;
+
+      renderSearchResults(results, publications);
+
+      renderPagination(currentPage, totalPages);
+    } catch (error) {
+      results.replaceChildren();
+      pagination.hidden = true;
+
+      status.textContent = "Não foi possível realizar a busca.";
+
+      console.error("Pagefind search error:", error);
+    }
+  }
+
+  initializeSearch();
+</script>
+
+<style>
+  .search-page {
+    max-width: 1100px;
+    padding-block: var(--space-xl);
+  }
+
+  .breadcrumb {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--space-sm);
+
+    margin-bottom: var(--space-xl);
+
+    font-family: var(--font-heading);
+    color: var(--color-text-secondary);
+  }
+
+  .search-page-header {
+    margin-bottom: var(--space-xl);
+  }
+
+  .search-page-header h1 {
+    text-transform: uppercase;
+  }
+
+  .search-page-header p {
+    color: var(--color-text-secondary);
+  }
+
+  .search-form {
+    display: flex;
+    align-items: stretch;
+    gap: var(--space-sm);
+
+    margin-bottom: var(--space-lg);
+  }
+
+  .search-field {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .search-field input {
+    height: 100%;
+  }
+
+  .search-status {
+    margin-bottom: var(--space-lg);
+  }
+
+  .search-results :global(.search-result) {
+    padding-block: var(--space-lg);
+  }
+
+  .search-results :global(.search-result h3) {
+    font-size: clamp(1.4rem, 2.5vw, 2rem);
+  }
+
+  .search-results :global(.search-result p) {
+    font-size: 1rem;
+  }
+
+  /* Pagination */
+
+  .search-pagination {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: var(--space-sm);
+
+    margin-top: var(--space-2xl);
+  }
+
+  .search-pagination[hidden] {
+    display: none;
+  }
+
+  .search-pagination :global(.pagination-link) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    min-width: 42px;
+    height: 42px;
+    padding-inline: var(--space-sm);
+
+    border: 1px solid var(--color-border);
+
+    font-family: var(--font-heading);
+    font-weight: 700;
+    text-decoration: none;
+
+    color: var(--color-text);
+
+    transition:
+      color var(--transition-fast),
+      border-color var(--transition-fast),
+      background-color var(--transition-fast);
+  }
+
+  .search-pagination :global(.pagination-link:hover) {
+    color: var(--color-accent);
+    border-color: var(--color-accent);
+  }
+
+  .search-pagination :global(.pagination-link.active) {
+    background-color: var(--color-brand);
+    border-color: var(--color-brand);
+    color: var(--color-on-brand);
+  }
+
+  .search-pagination :global(.pagination-ellipsis) {
+    color: var(--color-text-secondary);
+  }
+
+  @media (max-width: 480px) {
+    .search-form {
+      flex-direction: column;
+    }
+  }
+</style>

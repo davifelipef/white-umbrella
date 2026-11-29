@@ -8,9 +8,14 @@ import { defineConfig } from "astro/config";
 export default defineConfig({
   site: "https://davifelipef.github.io",
 
+  
+
   base: "/white-umbrella",
 
-  integrations: [mdx(), sitemap()],
+  integrations: [mdx(), sitemap({
+  filter: (page) =>
+    !new URL(page).pathname.replace(/\/$/, "").endsWith("/busca"),
+}),],
 
   build: {
     inlineStylesheets: "always",

@@ -1,8 +1,10 @@
 ---
+import "../styles/search.css";
+
 const base = import.meta.env.BASE_URL.replace(/\/$/, "");
 ---
 
-<div class="site-search" data-site-search data-base={base}>
+<div class="site-search" data-site-search>
   <button
     type="button"
     class="search-toggle"
@@ -68,34 +70,26 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, "");
     <p class="search-status" role="status" aria-live="polite"></p>
 
     <div class="search-results"></div>
+    <a class="button search-more" href={`${base}/busca/`} hidden>
+      Ver todos os resultados →
+    </a>
   </section>
 </div>
 
 <script>
-  interface SearchResult {
-    url: string;
-    excerpt: string;
-    meta: {
-      title?: string;
-      category?: string;
-    };
-  }
+  import {
+    searchPublications,
+    loadSearchResults,
+    getSearchUrl,
+    renderSearchResults,
+  } from "../utils/search";
 
-  interface Pagefind {
-    options(options: { baseUrl: string }): Promise<void>;
-
-    search(query: string): Promise<{
-      results: {
-        data(): Promise<SearchResult>;
-      }[];
-    }>;
-  }
+  const RESULTS_LIMIT = 5;
+  const DEBOUNCE_DELAY = 250;
 
   const search = document.querySelector<HTMLElement>("[data-site-search]");
 
   if (search) {
-    const base = search.dataset.base ?? "";
-
     const toggle = search.querySelector<HTMLButtonElement>(".search-toggle")!;
 
     const panel = search.querySelector<HTMLElement>(".search-panel")!;
@@ -106,31 +100,10 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, "");
 
     const results = search.querySelector<HTMLElement>(".search-results")!;
 
-    let pagefindPromise: Promise<Pagefind> | undefined;
+    const more = search.querySelector<HTMLAnchorElement>(".search-more")!;
+
     let debounceTimeout: number | undefined;
     let requestId = 0;
-
-    // Load Pagefind only when needed.
-    function loadPagefind(): Promise<Pagefind> {
-      if (!pagefindPromise) {
-        const moduleUrl = `${base}/pagefind/pagefind.js`;
-
-        pagefindPromise = import(/* @vite-ignore */ moduleUrl)
-          .then(async (pagefind: Pagefind) => {
-            await pagefind.options({
-              baseUrl: `${base}/`,
-            });
-
-            return pagefind;
-          })
-          .catch((error) => {
-            pagefindPromise = undefined;
-            throw error;
-          });
-      }
-
-      return pagefindPromise;
-    }
 
     function openSearch() {
       panel.hidden = false;
@@ -167,9 +140,8 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, "");
       if (event.key === "Escape" && !panel.hidden) {
         closeSearch(false);
 
-        if (document.activeElement instanceof HTMLElement) {
-          document.activeElement.blur();
-        }
+        input.blur();
+        toggle.blur();
       }
     });
 
@@ -184,73 +156,32 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, "");
       }
     });
 
-    function createResult(result: SearchResult) {
-      const link = document.createElement("a");
-
-      link.className = "search-result";
-      link.href = result.url;
-
-      if (result.meta.category) {
-        const category = document.createElement("span");
-
-        category.className = "search-result-category";
-        category.textContent = result.meta.category;
-
-        link.append(category);
-      }
-
-      const title = document.createElement("h3");
-
-      title.textContent = result.meta.title ?? "Publicação";
-
-      const excerpt = document.createElement("p");
-
-      // Preserve search highlights without injecting HTML.
-      const parsed = new DOMParser().parseFromString(
-        result.excerpt,
-        "text/html",
-      );
-
-      for (const node of parsed.body.childNodes) {
-        if (node instanceof HTMLElement && node.tagName === "MARK") {
-          const mark = document.createElement("mark");
-
-          mark.textContent = node.textContent;
-          excerpt.append(mark);
-        } else {
-          excerpt.append(node.textContent ?? "");
-        }
-      }
-
-      link.append(title, excerpt);
-
-      return link;
-    }
-
     async function performSearch(query: string, currentRequest: number) {
       status.textContent = "Buscando...";
 
       try {
-        const pagefind = await loadPagefind();
-        const response = await pagefind.search(query);
+        const response = await searchPublications(query);
 
         if (currentRequest !== requestId) {
           return;
         }
 
-        const total = response.results.length;
+        const total = response.length;
 
-        const publications = await Promise.all(
-          response.results.slice(0, 10).map((result) => result.data()),
+        const publications = await loadSearchResults(
+          response,
+          0,
+          RESULTS_LIMIT,
         );
 
         if (currentRequest !== requestId) {
           return;
         }
 
-        results.replaceChildren();
-
         if (total === 0) {
+          results.replaceChildren();
+          more.hidden = true;
+
           status.textContent = "Nenhuma publicação encontrada.";
 
           return;
@@ -259,19 +190,19 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, "");
         status.textContent =
           total === 1
             ? "1 publicação encontrada."
-            : total > 10
-              ? `${total} publicações encontradas. Exibindo as 10 primeiras.`
-              : `${total} publicações encontradas.`;
+            : `${total} publicações encontradas.`;
 
-        publications.forEach((publication) => {
-          results.append(createResult(publication));
-        });
+        more.href = getSearchUrl(query);
+        more.hidden = total <= RESULTS_LIMIT;
+
+        renderSearchResults(results, publications);
       } catch (error) {
         if (currentRequest !== requestId) {
           return;
         }
 
         results.replaceChildren();
+        more.hidden = true;
 
         status.textContent = "Não foi possível realizar a busca.";
 
@@ -287,6 +218,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, "");
 
       results.replaceChildren();
       status.textContent = "";
+      more.hidden = true;
 
       if (query.length < 2) {
         return;
@@ -294,7 +226,18 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, "");
 
       debounceTimeout = window.setTimeout(() => {
         performSearch(query, currentRequest);
-      }, 250);
+      }, DEBOUNCE_DELAY);
+    });
+
+    // Open the complete search page with Enter.
+    input.addEventListener("keydown", (event) => {
+      const query = input.value.trim();
+
+      if (event.key === "Enter" && query.length >= 2) {
+        event.preventDefault();
+
+        window.location.assign(getSearchUrl(query));
+      }
     });
   }
 </script>
@@ -404,46 +347,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, "");
     }
   }
 
-  /* Search field */
-
-  .search-field input {
-    width: 100%;
-    padding: 0.75rem 1rem;
-
-    border: 1px solid var(--color-border);
-
-    background-color: var(--color-background);
-    color: var(--color-text);
-
-    font-family: var(--font-body);
-    font-size: 1rem;
-  }
-
-  .search-field input:focus {
-    outline: 2px solid var(--color-accent);
-    outline-offset: -2px;
-  }
-
-  .search-field input::placeholder {
-    color: var(--color-text-secondary);
-  }
-
-  /* Search status */
-
-  .search-status {
-    margin: var(--space-md) 0 0;
-
-    font-family: var(--font-heading);
-    font-size: 0.95rem;
-
-    color: var(--color-text-secondary);
-  }
-
-  .search-status:empty {
-    display: none;
-  }
-
-  /* Results */
+  /* Quick search results */
 
   .search-results {
     max-height: min(60vh, 480px);
@@ -451,66 +355,17 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, "");
     overscroll-behavior: contain;
   }
 
-  .search-results:empty {
+  /* View all results */
+
+  .search-more {
+    display: flex;
+    width: 100%;
+    margin-top: var(--space-md);
+    text-align: center;
+  }
+
+  .search-more[hidden] {
     display: none;
-  }
-
-  .search-results :global(.search-result) {
-    display: block;
-
-    padding: var(--space-md) var(--space-xs);
-
-    border-bottom: 1px solid var(--color-border);
-
-    color: var(--color-text);
-    text-decoration: none;
-  }
-
-  .search-results :global(.search-result:last-child) {
-    border-bottom: none;
-  }
-
-  .search-results :global(.search-result-category) {
-    display: block;
-
-    margin-bottom: var(--space-xs);
-
-    font-family: var(--font-heading);
-    font-size: 0.85rem;
-    font-weight: 700;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-
-    color: var(--color-accent);
-  }
-
-  .search-results :global(.search-result h3) {
-    margin-bottom: var(--space-xs);
-
-    font-size: 1.3rem;
-    text-transform: uppercase;
-
-    transition: color var(--transition-fast);
-  }
-
-  .search-results :global(.search-result:hover h3) {
-    color: var(--color-accent);
-  }
-
-  .search-results :global(.search-result p) {
-    margin: 0;
-
-    font-size: 0.9rem;
-    line-height: 1.5;
-
-    color: var(--color-text-secondary);
-  }
-
-  .search-results :global(mark) {
-    padding: 0 0.15rem;
-
-    background-color: var(--color-brand);
-    color: var(--color-on-brand);
   }
 
   /* Mobile */
@@ -518,10 +373,6 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, "");
   @media (max-width: 480px) {
     .search-panel {
       padding: var(--space-md);
-    }
-
-    .search-results :global(.search-result h3) {
-      font-size: 1.15rem;
     }
   }
 </style>
