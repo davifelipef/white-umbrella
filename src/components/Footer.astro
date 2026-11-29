@@ -5,6 +5,7 @@ import Logo from "../assets/branding/logo.png";
 
 import { SITE_TITLE, SITE_DESCRIPTION } from "../consts";
 import { navigation } from "../data/navigation";
+import BackToTop from "./BackToTop.astro";
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, "");
 
@@ -105,6 +106,9 @@ const currentYear = new Date().getFullYear();
         respectivos titulares. Este site não possui vínculo oficial com as
         desenvolvedoras ou distribuidoras.
       </p>
+    </div>
+    <div class="back-to-top-container">
+      <BackToTop />
     </div>
   </div>
 </footer>
@@ -207,6 +211,12 @@ const currentYear = new Date().getFullYear();
 
     font-size: 0.75rem;
     line-height: 1.5;
+  }
+
+  .back-to-top-container {
+    display: flex;
+    justify-content: flex-end;
+    width: 100%;
   }
 
   @media (max-width: 768px) {

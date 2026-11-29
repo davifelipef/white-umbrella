@@ -118,6 +118,7 @@ html.theme-transition *::after {
 
 html {
 	min-height: 100%;
+	scroll-behavior: smooth;
 }
 
 body {
