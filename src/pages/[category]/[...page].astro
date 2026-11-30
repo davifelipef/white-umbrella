@@ -2,7 +2,7 @@
 import CategoryLayout from "../../layouts/CategoryLayout.astro";
 
 import { categories } from "../../data/categories";
-import { getArticlesByCategory } from "../../utils/articles";
+import { getPublishedArticles } from "../../utils/articles";
 import { ARTICLES_PER_PAGE } from "../../consts";
 
 import type { GetStaticPaths } from "astro";
@@ -11,9 +11,19 @@ import type { Article } from "../../utils/articles";
 
 export const getStaticPaths = (async () => {
   const paths = [];
+  const publishedArticles = await getPublishedArticles();
 
   for (const category of categories) {
-    const articles = await getArticlesByCategory(category.name);
+    const articles = publishedArticles.filter((article) => {
+      if (category.name === "Artigos") {
+        return (
+          article.data.category === "Artigos" ||
+          article.data.category === "Notícias"
+        );
+      }
+
+      return article.data.category === category.name;
+    });
 
     const totalPages = Math.max(
       1,

@@ -1,0 +1,313 @@
+---
+import type { Article } from "../../utils/articles";
+import { getArticleUrl } from "../../utils/articles";
+import FormattedDate from "../FormattedDate.astro";
+
+interface Props {
+  articles: Article[];
+  emptyMessage?: string;
+  itemsPerPage?: number;
+}
+
+const {
+  articles,
+  emptyMessage = "Nenhuma publicação encontrada.",
+  itemsPerPage = 10,
+} = Astro.props;
+
+const pageSize =
+  Number.isSafeInteger(itemsPerPage) && itemsPerPage > 0 ? itemsPerPage : 10;
+---
+
+{articles.length > 0 ? (
+  <div
+    class="taxonomy-article-container"
+    data-taxonomy-article-list
+    data-items-per-page={pageSize}
+  >
+    <ul class="taxonomy-article-list">
+      {articles.map((article) => (
+        <li data-taxonomy-article>
+          <a href={getArticleUrl(article)} class="article-link">
+            <div class="article-info">
+              <span class="article-category">{article.data.category}</span>
+
+              <span class="article-title">{article.data.title}</span>
+            </div>
+
+            <div class="article-details">
+              <span class="article-date">
+                <FormattedDate date={article.data.pubDate} />
+              </span>
+
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M5 12h14" />
+                <path d="m12 5 7 7-7 7" />
+              </svg>
+            </div>
+          </a>
+        </li>
+      ))}
+    </ul>
+
+    {articles.length > pageSize && (
+      <div class="load-more-container" data-taxonomy-controls hidden>
+        <p class="list-status" data-taxonomy-status role="status"></p>
+
+        <button type="button" class="button" data-taxonomy-load-more>
+          Carregar mais
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="m6 9 6 6 6-6" />
+          </svg>
+        </button>
+      </div>
+    )}
+  </div>
+) : (
+  <p class="empty-message">{emptyMessage}</p>
+)}
+
+<script>
+  const containers = document.querySelectorAll<HTMLElement>(
+    "[data-taxonomy-article-list]",
+  );
+
+  containers.forEach((container) => {
+    const items = Array.from(
+      container.querySelectorAll<HTMLElement>("[data-taxonomy-article]"),
+    );
+
+    const controls = container.querySelector<HTMLElement>(
+      "[data-taxonomy-controls]",
+    );
+
+    const button = container.querySelector<HTMLButtonElement>(
+      "[data-taxonomy-load-more]",
+    );
+
+    const status = container.querySelector<HTMLElement>(
+      "[data-taxonomy-status]",
+    );
+
+    const pageSize = Number(container.dataset.itemsPerPage);
+
+    if (
+      !controls ||
+      !button ||
+      !status ||
+      !Number.isSafeInteger(pageSize) ||
+      pageSize <= 0
+    ) {
+      return;
+    }
+
+    let visibleCount = Math.min(pageSize, items.length);
+
+    function updateList() {
+      items.forEach((item, index) => {
+        item.hidden = index >= visibleCount;
+      });
+
+      status!.textContent = `Exibindo ${visibleCount} de ${items.length} publicações`;
+
+      button!.hidden = visibleCount >= items.length;
+    }
+
+    button.addEventListener("click", () => {
+      const firstNewIndex = visibleCount;
+
+      visibleCount = Math.min(visibleCount + pageSize, items.length);
+
+      updateList();
+
+      items[firstNewIndex]
+        ?.querySelector<HTMLAnchorElement>("a")
+        ?.focus({ preventScroll: true });
+    });
+
+    controls.hidden = false;
+
+    updateList();
+  });
+</script>
+
+<style>
+  .taxonomy-article-container {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-lg);
+  }
+
+  .taxonomy-article-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+  }
+
+  li + li {
+    border-top: 1px solid var(--color-border);
+  }
+
+  .article-link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-lg);
+    padding: var(--space-md) var(--space-lg);
+    color: var(--color-text);
+    text-decoration: none;
+    transition: background-color var(--transition-fast);
+  }
+
+  .article-link:hover {
+    background-color: var(--color-background);
+  }
+
+  .article-link:focus-visible {
+    position: relative;
+    z-index: 1;
+    outline: 2px solid var(--color-accent);
+    outline-offset: -2px;
+  }
+
+  .article-info {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+    min-width: 0;
+  }
+
+  .article-category {
+    color: var(--color-accent);
+    font-family: var(--font-heading);
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .article-title {
+    font-family: var(--font-heading);
+    font-size: 1.35rem;
+    font-weight: 600;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+    transition: color var(--transition-fast);
+  }
+
+  .article-link:hover .article-title {
+    color: var(--color-accent);
+  }
+
+  .article-details {
+    display: flex;
+    align-items: center;
+    gap: var(--space-lg);
+    flex-shrink: 0;
+  }
+
+  .article-date {
+    color: var(--color-text-secondary);
+    font-family: var(--font-heading);
+    font-size: 0.9rem;
+    white-space: nowrap;
+  }
+
+  .article-details svg {
+    color: var(--color-accent);
+    flex-shrink: 0;
+    transition: transform var(--transition-fast);
+  }
+
+  .article-link:hover svg {
+    transform: translateX(4px);
+  }
+
+  .load-more-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-md);
+  }
+
+  .list-status {
+    margin: 0;
+    color: var(--color-text-secondary);
+    font-family: var(--font-heading);
+    font-size: 0.95rem;
+  }
+
+  .load-more-container .button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-sm);
+    cursor: pointer;
+  }
+
+  .empty-message {
+    margin: 0;
+    padding: var(--space-xl);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    color: var(--color-text-secondary);
+    text-align: center;
+  }
+
+  [hidden] {
+    display: none !important;
+  }
+
+  @media (max-width: 600px) {
+    .article-link {
+      flex-direction: column;
+      align-items: stretch;
+      gap: var(--space-sm);
+      padding: var(--space-md);
+    }
+
+    .article-title {
+      font-size: 1.2rem;
+    }
+
+    .article-details {
+      justify-content: space-between;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .article-link,
+    .article-title,
+    svg {
+      transition: none;
+    }
+
+    .article-link:hover svg {
+      transform: none;
+    }
+  }
+</style>

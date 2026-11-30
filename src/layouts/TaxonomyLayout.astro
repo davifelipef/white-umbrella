@@ -1,0 +1,183 @@
+---
+import BaseLayout from "./BaseLayout.astro";
+import { SITE_TITLE } from "../consts";
+
+interface Breadcrumb {
+  label: string;
+  href: string;
+}
+
+interface Props {
+  title: string;
+  description: string;
+  breadcrumbs?: Breadcrumb[];
+  count?: number;
+}
+
+const { title, description, breadcrumbs = [], count } = Astro.props;
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+---
+
+<BaseLayout title={`${title} | ${SITE_TITLE}`} description={description}>
+  <div class="container taxonomy-page">
+    <nav class="breadcrumbs" aria-label="Caminho de navegação">
+      <ol>
+        <li>
+          <a href={`${base}/`}>Início</a>
+        </li>
+
+        {breadcrumbs.map((breadcrumb) => (
+          <li>
+            <span class="breadcrumb-separator" aria-hidden="true">
+              /
+            </span>
+
+            <a href={breadcrumb.href}>{breadcrumb.label}</a>
+          </li>
+        ))}
+
+        <li>
+          <span class="breadcrumb-separator" aria-hidden="true">
+            /
+          </span>
+
+          <span aria-current="page">{title}</span>
+        </li>
+      </ol>
+    </nav>
+
+    <header class="taxonomy-header">
+      <h1>{title}</h1>
+
+      <p class="taxonomy-description">{description}</p>
+
+      {count !== undefined && (
+        <p class="taxonomy-count">
+          {count}
+          {count === 1 ? " publicação" : " publicações"}
+        </p>
+      )}
+    </header>
+
+    <div class="taxonomy-content">
+      <slot />
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .taxonomy-page {
+    padding-block: var(--space-xl) var(--space-2xl);
+  }
+
+  .breadcrumbs {
+    margin-bottom: var(--space-xl);
+    font-family: var(--font-heading);
+    font-size: 0.95rem;
+    color: var(--color-text-secondary);
+  }
+
+  .breadcrumbs ol {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-sm);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .breadcrumbs li {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .breadcrumbs a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .breadcrumbs a:hover {
+    color: var(--color-accent);
+    text-decoration: underline;
+  }
+
+  .breadcrumb-separator {
+    color: var(--color-accent);
+  }
+
+  .breadcrumbs [aria-current="page"] {
+    color: var(--color-text);
+    font-weight: 600;
+  }
+
+  .taxonomy-header {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-md);
+    margin-bottom: var(--space-2xl);
+    padding-bottom: var(--space-xl);
+    border-bottom: 2px solid var(--color-brand);
+  }
+
+  h1 {
+    margin: 0;
+    font-family: var(--font-heading);
+    font-size: clamp(2.5rem, 5vw, 4rem);
+    font-weight: 800;
+    line-height: 1.05;
+    text-transform: uppercase;
+    overflow-wrap: anywhere;
+  }
+
+  .taxonomy-description {
+    max-width: 800px;
+    margin: 0;
+    color: var(--color-text-secondary);
+    font-size: 1.1rem;
+    line-height: 1.7;
+  }
+
+  .taxonomy-count {
+    margin: 0;
+    color: var(--color-accent);
+    font-family: var(--font-heading);
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
+  .taxonomy-content {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2xl);
+  }
+
+  @media (max-width: 600px) {
+    .taxonomy-page {
+      padding-block: var(--space-lg) var(--space-xl);
+    }
+
+    .breadcrumbs {
+      margin-bottom: var(--space-lg);
+    }
+
+    .taxonomy-header {
+      margin-bottom: var(--space-xl);
+      padding-bottom: var(--space-lg);
+    }
+
+    .taxonomy-description {
+      font-size: 1rem;
+    }
+
+    .taxonomy-content {
+      gap: var(--space-xl);
+    }
+  }
+</style>

@@ -1,0 +1,72 @@
+---
+import TaxonomyLayout from "../../layouts/TaxonomyLayout.astro";
+import TaxonomyCard from "../../components/taxonomy/TaxonomyCard.astro";
+import TaxonomyGrid from "../../components/taxonomy/TaxonomyGrid.astro";
+import TaxonomySection from "../../components/taxonomy/TaxonomySection.astro";
+
+import { getPublishedArticles } from "../../utils/articles";
+
+import {
+  buildTaxonomy,
+  getFeaturedFranchises,
+  getOtherFranchises,
+  getArticlesByFranchise,
+} from "../../utils/taxonomy";
+
+import { getFranchiseUrl } from "../../data/franchises";
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+
+const articles = await getPublishedArticles();
+const taxonomy = buildTaxonomy(articles);
+
+const featuredFranchises = getFeaturedFranchises(taxonomy);
+const otherFranchises = getOtherFranchises(taxonomy);
+
+const classifiedArticles = articles.filter((article) =>
+  Boolean(article.data.franchise?.trim()),
+);
+
+const otherArticlesCount = otherFranchises.reduce(
+  (total, franchise) =>
+    total + getArticlesByFranchise(articles, franchise.name).length,
+  0,
+);
+
+const title = "Índice de conteúdos";
+
+const description =
+  "Explore o acervo do White Umbrella organizado por franquias, jogos e coleções. Encontre artigos, entrevistas, documentos e traduções sobre o universo dos jogos de terror.";
+---
+
+<TaxonomyLayout
+  title={title}
+  description={description}
+  count={classifiedArticles.length}
+>
+  <TaxonomySection
+    title="Franquias"
+    description="Escolha um universo para explorar nosso acervo."
+    id="franquias"
+  >
+    <TaxonomyGrid columns={3}>
+      {featuredFranchises.map((franchise) => (
+        <TaxonomyCard
+          title={franchise.name}
+          description={franchise.description}
+          href={getFranchiseUrl(franchise)}
+          count={getArticlesByFranchise(articles, franchise.name).length}
+        />
+      ))}
+
+      {otherFranchises.length > 0 && (
+        <TaxonomyCard
+          title="Outras franquias"
+          description="Explore artigos, documentos, entrevistas e traduções sobre outros universos dos jogos de terror."
+          href={`${base}/indice/outras-franquias/`}
+          count={otherArticlesCount}
+        />
+      )}
+    </TaxonomyGrid>
+  </TaxonomySection>
+</TaxonomyLayout>

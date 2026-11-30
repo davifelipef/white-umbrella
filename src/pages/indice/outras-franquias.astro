@@ -1,0 +1,71 @@
+---
+import TaxonomyLayout from "../../layouts/TaxonomyLayout.astro";
+import TaxonomyCard from "../../components/taxonomy/TaxonomyCard.astro";
+import TaxonomyGrid from "../../components/taxonomy/TaxonomyGrid.astro";
+import TaxonomySection from "../../components/taxonomy/TaxonomySection.astro";
+
+import { getPublishedArticles } from "../../utils/articles";
+
+import {
+  buildTaxonomy,
+  getOtherFranchises,
+  getArticlesByFranchise,
+} from "../../utils/taxonomy";
+
+import { getFranchiseUrl } from "../../data/franchises";
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+
+const articles = await getPublishedArticles();
+const taxonomy = buildTaxonomy(articles);
+
+const franchises = getOtherFranchises(taxonomy).map((franchise) => ({
+  ...franchise,
+  count: getArticlesByFranchise(articles, franchise.name).length,
+}));
+
+const count = franchises.reduce(
+  (total, franchise) => total + franchise.count,
+  0,
+);
+
+const title = "Outras franquias";
+
+const description =
+  "Explore artigos, entrevistas, documentos e traduções sobre outros universos dos jogos de terror presentes no acervo do White Umbrella.";
+
+const breadcrumbs = [
+  {
+    label: "Índice de conteúdos",
+    href: `${base}/indice/`,
+  },
+];
+---
+
+<TaxonomyLayout
+  title={title}
+  description={description}
+  breadcrumbs={breadcrumbs}
+  count={count}
+>
+  <TaxonomySection
+    title="Franquias"
+    description="Conheça os outros universos presentes em nosso acervo."
+    id="franquias"
+  >
+    {franchises.length > 0 ? (
+      <TaxonomyGrid columns={3}>
+        {franchises.map((franchise) => (
+          <TaxonomyCard
+            title={franchise.name}
+            description={franchise.description}
+            href={getFranchiseUrl(franchise)}
+            count={franchise.count}
+          />
+        ))}
+      </TaxonomyGrid>
+    ) : (
+      <p>Nenhuma outra franquia disponível no momento.</p>
+    )}
+  </TaxonomySection>
+</TaxonomyLayout>

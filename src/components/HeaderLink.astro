@@ -1,9 +1,16 @@
 ---
 import type { HTMLAttributes } from "astro/types";
 
-type Props = HTMLAttributes<"a">;
+interface Props extends HTMLAttributes<"a"> {
+  activePaths?: string[];
+}
 
-const { href = "/", class: className, ...props } = Astro.props;
+const {
+  href = "/",
+  class: className,
+  activePaths = [],
+  ...props
+} = Astro.props;
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, "");
 
@@ -12,8 +19,16 @@ const normalize = (path: string) => path.replace(/\/+$/, "") || "/";
 const target = normalize(`${base}${href}`);
 const current = normalize(Astro.url.pathname);
 
-const isActive =
-  current === target || (href !== "/" && current.startsWith(`${target}/`));
+const targets = [href, ...activePaths];
+
+const isActive = targets.some((path) => {
+  const normalizedTarget = normalize(`${base}${path}`);
+
+  return (
+    current === normalizedTarget ||
+    (path !== "/" && current.startsWith(`${normalizedTarget}/`))
+  );
+});
 ---
 
 <a

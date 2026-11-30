@@ -1,0 +1,136 @@
+---
+import TaxonomyLayout from "../../layouts/TaxonomyLayout.astro";
+import TaxonomyCard from "../../components/taxonomy/TaxonomyCard.astro";
+import TaxonomyGrid from "../../components/taxonomy/TaxonomyGrid.astro";
+import TaxonomySection from "../../components/taxonomy/TaxonomySection.astro";
+import TaxonomyArticleList from "../../components/taxonomy/TaxonomyArticleList.astro";
+
+import { getPublishedArticles } from "../../utils/articles";
+
+import {
+  buildTaxonomy,
+  getGamesByFranchise,
+  getCollectionsByFranchise,
+  getArticlesByFranchise,
+  getArticlesByGame,
+  getArticlesByCollection,
+} from "../../utils/taxonomy";
+
+import { getGameUrl } from "../../data/games";
+import { getCollectionUrl } from "../../data/collections";
+
+import type { Franchise } from "../../data/franchises";
+import type { Article } from "../../utils/articles";
+import type { Taxonomy } from "../../utils/taxonomy";
+
+export async function getStaticPaths() {
+  const articles = await getPublishedArticles();
+  const taxonomy = buildTaxonomy(articles);
+
+  return taxonomy.franchises.map((franchise) => ({
+    params: {
+      franchise: franchise.slug,
+    },
+    props: {
+      franchise,
+      articles: getArticlesByFranchise(articles, franchise.name),
+      taxonomy,
+    },
+  }));
+}
+
+interface Props {
+  franchise: Franchise;
+  articles: Article[];
+  taxonomy: Taxonomy;
+}
+
+const { franchise, articles, taxonomy } = Astro.props;
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+
+const games = getGamesByFranchise(taxonomy, franchise.name).map((game) => ({
+  ...game,
+  count: getArticlesByGame(articles, game.name).length,
+}));
+
+const collections = getCollectionsByFranchise(taxonomy, franchise.name).map(
+  (collection) => ({
+    ...collection,
+    count: getArticlesByCollection(articles, collection.name).length,
+  }),
+);
+
+const generalArticles = articles.filter(
+  (article) => !article.data.game?.trim() && !article.data.collection?.trim(),
+);
+
+const breadcrumbs = [
+  {
+    label: "Índice de conteúdos",
+    href: `${base}/indice/`,
+  },
+];
+
+if (!franchise.featured) {
+  breadcrumbs.push({
+    label: "Outras franquias",
+    href: `${base}/indice/outras-franquias/`,
+  });
+}
+---
+
+<TaxonomyLayout
+  title={franchise.name}
+  description={franchise.description}
+  breadcrumbs={breadcrumbs}
+  count={articles.length}
+>
+  {games.length > 0 && (
+    <TaxonomySection
+      title="Jogos"
+      description="Explore as publicações organizadas por jogo."
+      id="jogos"
+    >
+      <TaxonomyGrid columns={3}>
+        {games.map((game) => (
+          <TaxonomyCard
+            title={game.name}
+            description={game.description}
+            href={getGameUrl(game)}
+            count={game.count}
+          />
+        ))}
+      </TaxonomyGrid>
+    </TaxonomySection>
+  )}
+
+  {collections.length > 0 && (
+    <TaxonomySection
+      title="Coleções"
+      description="Explore as séries de artigos, documentos e traduções relacionadas a esta franquia."
+      id="colecoes"
+    >
+      <TaxonomyGrid columns={3}>
+        {collections.map((collection) => (
+          <TaxonomyCard
+            title={collection.name}
+            description={collection.description}
+            href={getCollectionUrl(collection)}
+            count={collection.count}
+          />
+        ))}
+      </TaxonomyGrid>
+    </TaxonomySection>
+  )}
+
+  {generalArticles.length > 0 && (
+    <TaxonomySection
+      title="Publicações gerais"
+      description="Explore as publicações relacionadas à franquia como um todo."
+      id="publicacoes-gerais"
+    >
+      <TaxonomyArticleList articles={generalArticles} />
+    </TaxonomySection>
+  )}
+</TaxonomyLayout>

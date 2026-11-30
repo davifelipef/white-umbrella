@@ -1,0 +1,74 @@
+---
+import TaxonomyLayout from "../../../layouts/TaxonomyLayout.astro";
+import TaxonomySection from "../../../components/taxonomy/TaxonomySection.astro";
+import TaxonomyArticleList from "../../../components/taxonomy/TaxonomyArticleList.astro";
+
+import { getPublishedArticles } from "../../../utils/articles";
+
+import { buildTaxonomy, getArticlesByGame } from "../../../utils/taxonomy";
+
+import { getFranchise, getFranchiseUrl } from "../../../data/franchises";
+
+import type { Game } from "../../../data/games";
+import type { Article } from "../../../utils/articles";
+
+export async function getStaticPaths() {
+  const articles = await getPublishedArticles();
+  const taxonomy = buildTaxonomy(articles);
+
+  return taxonomy.games.map((game) => ({
+    params: {
+      game: game.slug,
+    },
+    props: {
+      game,
+      articles: getArticlesByGame(articles, game.name),
+    },
+  }));
+}
+
+interface Props {
+  game: Game;
+  articles: Article[];
+}
+
+const { game, articles } = Astro.props;
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+
+const franchise = getFranchise(game.franchise);
+
+const breadcrumbs = [
+  {
+    label: "Índice de conteúdos",
+    href: `${base}/indice/`,
+  },
+];
+
+if (!franchise.featured) {
+  breadcrumbs.push({
+    label: "Outras franquias",
+    href: `${base}/indice/outras-franquias/`,
+  });
+}
+
+breadcrumbs.push({
+  label: franchise.name,
+  href: getFranchiseUrl(franchise),
+});
+---
+
+<TaxonomyLayout
+  title={game.name}
+  description={game.description}
+  breadcrumbs={breadcrumbs}
+  count={articles.length}
+>
+  <TaxonomySection
+    title="Publicações"
+    description="Explore as publicações relacionadas a este jogo."
+    id="publicacoes"
+  >
+    <TaxonomyArticleList articles={articles} />
+  </TaxonomySection>
+</TaxonomyLayout>

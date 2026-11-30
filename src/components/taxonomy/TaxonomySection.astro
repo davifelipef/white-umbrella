@@ -1,0 +1,66 @@
+---
+interface Props {
+  title: string;
+  description?: string;
+  id?: string;
+}
+
+const { title, description, id } = Astro.props;
+
+const headingId = id ? `${id}-heading` : undefined;
+---
+
+<section class="taxonomy-section" id={id} aria-labelledby={headingId}>
+  <header class="section-header">
+    <div class="section-heading">
+      <h2 id={headingId}>{title}</h2>
+    </div>
+
+    {description && <p class="section-description">{description}</p>}
+  </header>
+
+  <slot />
+</section>
+
+<style>
+  .taxonomy-section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-lg);
+    scroll-margin-top: var(--space-xl);
+  }
+
+  .section-header {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+  }
+
+  .section-heading {
+    display: flex;
+    align-items: center;
+    gap: var(--space-md);
+  }
+
+  .section-heading::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: var(--color-border);
+  }
+
+  h2 {
+    margin: 0;
+    font-family: var(--font-heading);
+    font-size: clamp(1.75rem, 3vw, 2.25rem);
+    font-weight: 700;
+    line-height: 1.1;
+    text-transform: uppercase;
+  }
+
+  .section-description {
+    margin: 0;
+    color: var(--color-text-secondary);
+    line-height: 1.6;
+  }
+</style>

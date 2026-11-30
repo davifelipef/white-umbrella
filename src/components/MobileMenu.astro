@@ -35,8 +35,10 @@ import { navigation } from "../data/navigation";
   </summary>
 
   <nav class="mobile-navigation" aria-label="Navegação móvel">
-    {navigation.map(({ label, href }) => (
-      <HeaderLink href={href}>{label}</HeaderLink>
+    {navigation.map(({ label, href, activePaths }) => (
+      <HeaderLink href={href} activePaths={activePaths}>
+        {label}
+      </HeaderLink>
     ))}
   </nav>
 </details>
@@ -100,7 +102,7 @@ import { navigation } from "../data/navigation";
     box-shadow: 0 8px 16px rgba(0, 0, 0, 0.15);
   }
 
-  @media (max-width: 960px) {
+  @media (max-width: 1200px) {
     .mobile-menu {
       display: block;
     }

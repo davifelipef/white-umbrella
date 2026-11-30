@@ -8,8 +8,7 @@ export const categories = [
 	{
 		name: 'Artigos',
 		slug: 'artigos',
-		description:
-			'Análises, opiniões, teorias e reflexões sobre os universos dos jogos de terror.',
+		description: "Artigos, análises, teorias, opiniões e notícias sobre o universo dos jogos de terror.",
 	},
 	{
 		name: 'Arquivos',
