@@ -31,6 +31,34 @@ O conteúdo está organizado em cinco categorias principais:
 
 As publicações preservam suas datas, autoria e classificações históricas, mantendo viva a memória do projeto e de seus colaboradores.
 
+### Índice de conteúdos
+
+Além das categorias principais, o acervo possui uma organização temática que facilita a localização de conteúdos relacionados:
+
+- **Franquias:** agrupamento de publicações por série de jogos.
+- **Jogos:** conteúdos relacionados a títulos específicos.
+- **Coleções:** conjuntos temáticos de documentos, arquivos e publicações.
+- **Livros traduzidos:** livros, guias oficiais e novelizações organizados em páginas próprias.
+
+Os índices são gerados dinamicamente a partir dos metadados das publicações e dos livros cadastrados.
+
+### Livros traduzidos
+
+Os livros traduzidos possuem uma estrutura própria de organização, independente das coleções temáticas convencionais.
+
+Cada livro pode apresentar:
+
+- Título original e título traduzido.
+- Descrição e imagem de capa.
+- Franquia e jogos relacionados.
+- Sumário hierárquico.
+- Links para os conteúdos traduzidos.
+- Indicação de conteúdos ainda não traduzidos.
+- Créditos de tradução e fontes originais.
+- Navegação sequencial entre capítulos e retorno ao sumário.
+
+Os capítulos permanecem disponíveis como publicações individuais, integrados ao sistema de busca e às respectivas categorias.
+
 ## Funcionalidades
 
 - Geração estática de páginas (SSG).
@@ -38,8 +66,17 @@ As publicações preservam suas datas, autoria e classificações históricas, m
 - Temas claro e escuro com persistência de preferência.
 - Gerenciamento de conteúdo com Markdown e MDX.
 - Coleções de conteúdo com validação de metadados.
+- Gerenciamento editorial com Pages CMS.
 - Publicações em destaque.
 - Paginação com carregamento progressivo.
+- Sistema de busca estática com Pagefind.
+- Sugestões de resultados durante a busca.
+- Índices dinâmicos de franquias, jogos e coleções.
+- Páginas dedicadas a livros traduzidos.
+- Sumários hierárquicos e navegação entre capítulos.
+- Validação de integridade dos relacionamentos entre publicações e livros.
+- Scripts de auditoria, normalização e migração de metadados.
+- Testes automatizados com Vitest.
 - Otimização de imagens e fontes.
 - Incorporação de vídeos do YouTube sob demanda.
 - Metadados para SEO e compartilhamento em redes sociais.
@@ -54,8 +91,13 @@ As publicações preservam suas datas, autoria e classificações históricas, m
 - HTML5
 - CSS3
 - Markdown e MDX
-- Pagefind
+- [Zod](https://zod.dev/)
+- [Pagefind](https://pagefind.app/)
+- [Pages CMS](https://pagescms.org/)
 - [Fontsource](https://fontsource.org/)
+- [Vitest](https://vitest.dev/)
+- [Python](https://www.python.org/)
+- [PyYAML](https://pyyaml.org/)
 - GitHub Actions
 - GitHub Pages
 
@@ -71,6 +113,12 @@ white-umbrella/
 │   ├── favicon-32x32.png
 │   ├── favicon-192x192.png
 │   └── apple-touch-icon.png
+├── scripts/
+│   ├── audit_books.py
+│   ├── audit_metadata.py
+│   ├── enrich_metadata.py
+│   ├── migrate_books.py
+│   └── normalize_metadata.py
 ├── src/
 │   ├── assets/
 │   │   ├── articles/
@@ -82,6 +130,15 @@ white-umbrella/
 │   │       ├── light-background.webp
 │   │       └── dark-background.webp
 │   ├── components/
+│   │   ├── books/
+│   │   │   ├── BookCard.astro
+│   │   │   ├── BookContents.astro
+│   │   │   └── BookNavigation.astro
+│   │   ├── taxonomy/
+│   │   │   ├── TaxonomyArticleList.astro
+│   │   │   ├── TaxonomyCard.astro
+│   │   │   ├── TaxonomyGrid.astro
+│   │   │   └── TaxonomySection.astro
 │   │   ├── ArticleCard.astro
 │   │   ├── ArticleGrid.astro
 │   │   ├── ArticleImage.astro
@@ -99,18 +156,32 @@ white-umbrella/
 │   │   ├── ThemeToggle.astro
 │   │   └── YouTubeEmbed.astro
 │   ├── content/
-│   │   └── articles/
+│   │   ├── articles/
+│   │   └── books/
 │   ├── data/
 │   │   ├── categories.ts
+│   │   ├── collections.ts
 │   │   ├── credits.ts
+│   │   ├── franchises.ts
+│   │   ├── games.ts
 │   │   └── navigation.ts
 │   ├── layouts/
 │   │   ├── ArticleLayout.astro
 │   │   ├── BaseLayout.astro
-│   │   └── CategoryLayout.astro
+│   │   ├── BookLayout.astro
+│   │   ├── CategoryLayout.astro
+│   │   └── TaxonomyLayout.astro
 │   ├── pages/
 │   │   ├── [category]/
 │   │   │   └── [...page].astro
+│   │   ├── indice/
+│   │   │   ├── colecoes/
+│   │   │   ├── jogos/
+│   │   │   ├── livros/
+│   │   │   │   └── [book].astro
+│   │   │   ├── [franchise].astro
+│   │   │   ├── index.astro
+│   │   │   └── outras-franquias.astro
 │   │   ├── pagina/
 │   │   │   └── [page].astro
 │   │   ├── publicacoes/
@@ -125,14 +196,21 @@ white-umbrella/
 │   │   └── search.css
 │   ├── utils/
 │   │   ├── articles.ts
-│   │   └── search.ts
+│   │   ├── books.ts
+│   │   ├── search.ts
+│   │   ├── slug.ts
+│   │   └── taxonomy.ts
 │   ├── consts.ts
 │   └── content.config.ts
+├── tests/
+│   └── utils/
 ├── .gitattributes
 ├── .gitignore
+├── .pages.yml
 ├── astro.config.mjs
 ├── package.json
 ├── package-lock.json
+├── requirements.txt
 ├── tsconfig.json
 └── README.md
 ```
@@ -144,6 +222,7 @@ white-umbrella/
 - Node.js 22.23.4 ou superior.
 - npm.
 - Git.
+- Python 3 e pip (opcionais, necessários para os scripts de manutenção do acervo).
 
 ### Instalação
 
@@ -174,17 +253,100 @@ http://localhost:4321/white-umbrella/
 
 ### Comandos disponíveis
 
-| Comando           | Descrição                                     |
-| ----------------- | --------------------------------------------- |
-| `npm ci`          | Instala as dependências                       |
-| `npm run dev`     | Inicia o servidor de desenvolvimento          |
-| `npm run build`   | Gera a versão estática de produção            |
-| `npm run preview` | Visualiza a versão de produção                |
-| `npx astro sync`  | Sincroniza os tipos e as coleções de conteúdo |
+| Comando              | Descrição                                              |
+| -------------------- | ------------------------------------------------------ |
+| `npm ci`             | Instala as dependências                                |
+| `npm run dev`        | Inicia o servidor de desenvolvimento                   |
+| `npm run build`      | Gera a versão estática de produção e o índice de busca |
+| `npm run preview`    | Visualiza a versão de produção                         |
+| `npm test`           | Executa os testes automatizados                        |
+| `npm run test:watch` | Executa os testes em modo de monitoramento             |
+| `npx astro sync`     | Sincroniza os tipos e as coleções de conteúdo          |
+
+### Sistema de busca
+
+O sistema de busca utiliza o Pagefind, que gera um índice estático das publicações durante a compilação do projeto.
+
+Para testar a busca localmente com o índice atualizado, execute:
+
+```bash
+npm run build
+npm run preview
+```
+
+## Gerenciamento de conteúdo
+
+As publicações e os livros são armazenados em coleções de conteúdo do Astro:
+
+- `src/content/articles/`: publicações individuais em Markdown ou MDX.
+- `src/content/books/`: definições dos livros traduzidos e seus respectivos sumários.
+
+Os metadados são definidos e validados em `src/content.config.ts`.
+
+O projeto também possui integração com o Pages CMS para gerenciamento editorial das publicações por meio de uma interface gráfica.
+
+### Scripts de manutenção
+
+Os scripts Python auxiliam na organização, auditoria e preservação do acervo histórico.
+
+Para instalar suas dependências:
+
+```bash
+pip install -r requirements.txt
+```
+
+| Script                  | Finalidade                                      |
+| ----------------------- | ----------------------------------------------- |
+| `audit_metadata.py`     | Audita os metadados das publicações             |
+| `normalize_metadata.py` | Normaliza os metadados existentes               |
+| `enrich_metadata.py`    | Complementa os metadados das publicações        |
+| `audit_books.py`        | Verifica as referências nos sumários dos livros |
+| `migrate_books.py`      | Migra publicações de coleções para livros       |
+
+Os scripts de normalização, enriquecimento e migração utilizam o modo de simulação por padrão, permitindo verificar as alterações antes de aplicá-las.
+
+Exemplo de auditoria dos livros:
+
+```bash
+python scripts/audit_books.py
+```
+
+Simulação da migração de livros:
+
+```bash
+python scripts/migrate_books.py
+```
+
+Aplicação da migração:
+
+```bash
+python scripts/migrate_books.py --apply
+```
+
+### Validação e testes
+
+O projeto utiliza testes automatizados para verificar o funcionamento das funções responsáveis pelo gerenciamento das publicações, dos livros e dos índices temáticos.
+
+```bash
+npm test
+```
+
+A compilação também realiza verificações de integridade, incluindo:
+
+- Validação dos metadados das coleções de conteúdo.
+- Detecção de identificadores inválidos ou conflitantes nos índices temáticos.
+- Verificação da associação entre franquias, jogos e coleções.
+- Validação das referências entre livros e publicações.
+- Detecção de referências duplicadas ou ausentes nos sumários.
+- Verificação da compatibilidade entre as franquias dos livros e de seus capítulos.
+
+Essas verificações ajudam a evitar a implantação de versões inconsistentes do site.
 
 ## Implantação
 
 O projeto foi configurado para hospedagem no GitHub Pages, com compilação e implantação automatizadas por meio do GitHub Actions.
+
+A compilação inclui a geração das páginas estáticas, a validação das coleções de conteúdo e a criação do índice de busca do Pagefind.
 
 ## Roadmap
 
@@ -195,9 +357,17 @@ O projeto foi configurado para hospedagem no GitHub Pages, com compilação e im
 - [x] Implementação das páginas institucionais.
 - [x] Paginação com carregamento progressivo.
 - [x] Otimização inicial de desempenho e SEO.
-- [ ] Armazenamento local das imagens do acervo.
-- [ ] Páginas de franquias, jogos e coleções.
 - [x] Sistema de busca.
+- [x] Integração com Pages CMS para gerenciamento de publicações.
+- [x] Auditoria, normalização e enriquecimento dos metadados.
+- [x] Páginas de franquias, jogos e coleções.
+- [x] Implementação da infraestrutura de livros traduzidos.
+- [x] Sumários hierárquicos e navegação entre capítulos.
+- [x] Migração do primeiro livro traduzido.
+- [x] Implementação de testes automatizados.
+- [ ] Migração dos demais livros traduzidos.
+- [ ] Integração do gerenciamento de livros ao Pages CMS.
+- [ ] Armazenamento local das imagens do acervo.
 - [ ] Integração com ferramentas de analytics.
 - [ ] Revisão e validação final do acervo.
 
