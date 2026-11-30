@@ -22,3 +22,9 @@ pnpm-debug.log*
 
 # jetbrains setting folder
 .idea/
+
+# Python maintenance scripts
+__pycache__/
+.venv/
+
+/metadata-audit.csv
