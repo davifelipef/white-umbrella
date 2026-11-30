@@ -25,7 +25,7 @@ legacyCategories:
 - Resident Evil/Biohazard
 - Sites Oficiais
 franchise: Resident Evil
-game: Resident Evil Revelations
+game: 'Resident Evil: Revelations'
 ---
 
 ### **2004: Pânico em Terragrigia**

@@ -16,7 +16,7 @@ legacyCategories:
 - Resident Evil/Biohazard
 - Sites Oficiais
 franchise: Resident Evil
-game: Resident Evil Revelations
+game: 'Resident Evil: Revelations'
 ---
 
 O "Queen Zenobia" foi construído em 1978.
