@@ -21,6 +21,9 @@ legacyCategories:
 - Livros Traduzidos
 - Silent Hill
 - Uncategorized
+franchise: 'Silent Hill'
+game: 'Silent Hill 2'
+collection: 'Livro das Memórias Perdidas'
 ---
 
 Por uma certa razão, eles são atraídos para Silent Hill. Que escuridão cada um deles possui em seus corações?

@@ -15,6 +15,8 @@ legacyCategories:
 - 'Silent Hill 2: Novelização Oficial'
 franchise: Silent Hill
 collection: 'Silent Hill 2: Novelização Oficial'
+game: 'Silent Hill 2'
+chapter: 2
 ---
 
 Após escapar com êxito para um locar seguro, ao menos por enquanto, James se sentou no chão para recuperar o fôlego. O que teria acontecido se ele não tivesse escapado pela cerca? A grade parecia tremer de medo enquanto o nevoeiro dançava sobre o vento pesado. Os monstros pareceram sentir que haviam perdido a sua presa, e então desistiram e foram embora. Não havia nenhum corpo se contorcendo que pudesse ser visto.

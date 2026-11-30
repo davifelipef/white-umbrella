@@ -15,6 +15,7 @@ originalUrl: https://whiteumbrellafiles.wordpress.com/2011/12/12/contrato-do-nic
 legacyCategories:
 - Inserted Evil
 collection: Inserted Evil
+franchise: 'Resident Evil'
 ---
 
 *(Nicholai Contract)*

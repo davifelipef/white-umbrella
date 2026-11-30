@@ -20,6 +20,8 @@ tags:
 originalUrl: https://whiteumbrellafiles.wordpress.com/2011/12/11/biohazard-gaiden-manual/
 legacyCategories:
 - Manuais
+franchise: 'Resident Evil'
+game: 'Resident Evil Gaiden'
 ---
 
 **História**

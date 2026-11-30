@@ -16,6 +16,7 @@ originalUrl: https://whiteumbrellafiles.wordpress.com/2011/12/12/hack-do-circuit
 legacyCategories:
 - Inserted Evil
 collection: Inserted Evil
+franchise: 'Resident Evil'
 ---
 
 *(Umbrella CCTV Hack)*

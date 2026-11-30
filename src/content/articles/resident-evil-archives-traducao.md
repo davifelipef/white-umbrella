@@ -12,6 +12,7 @@ tags:
 originalUrl: https://whiteumbrellafiles.wordpress.com/2012/01/04/resident-evil-archives-traducao/
 legacyCategories:
 - Atualizações
+franchise: 'Resident Evil'
 ---
 
 A tradução do Resident Evil Archives foi retomada. Você pode conferir abaixo um índice constantemente atualizado do que foi traduzido até o momento.

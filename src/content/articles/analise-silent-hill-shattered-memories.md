@@ -18,6 +18,7 @@ legacyCategories:
 franchise: Silent Hill
 remoteHeroImage: http://i1140.photobucket.com/albums/n572/wuofficial/Banners/SHATTERED.jpg
 heroImageAlt: 'Análise: Silent Hill Shattered Memories'
+game: 'Silent Hill: Shattered Memories'
 ---
 
 Antes de começarmos nossa análise desse novo capitulo da série de jogos Silent Hill, primeiramente temos que deixar algo bem claro: **Silent Hill Shattered Memories** não é um remake da versão original lançada para Playstation em 1999.

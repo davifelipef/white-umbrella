@@ -13,6 +13,7 @@ legacyCategories:
 - Entrevistas
 - Silent Hill
 franchise: Silent Hill
+game: 'Silent Hill 4: The Room'
 ---
 
 **1. Qual era a sua intenção ao criar Silent Hill 4 - The Room, e quais foram os maiores desafios em produzir SH4?**As intenções iniciais eram que nós queríamos um tema diferente para a série Silent Hilll e começar um novo passo na série, como uma segunda temporada. Uma idéia que surgiu na época, que nós expressamos nesse título, era lidar com "o quarto" como tema - o que acontece se o quarto, que é supostamente o lugar mais seguro, é dominado pelo medo.

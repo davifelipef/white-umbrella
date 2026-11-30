@@ -19,6 +19,8 @@ tags:
 originalUrl: https://whiteumbrellafiles.wordpress.com/2011/12/11/resident-evil-2-introducao/
 legacyCategories:
 - Manuais
+franchise: 'Resident Evil'
+game: 'Resident Evil 2'
 ---
 
 Imagine uma cidade normal no meio-oeste dos Estados Unidos, contruída na base de uma vasta floresta. Os negócios prosperaram na cidade, especialmente com o advento de diversas indústrias novas.

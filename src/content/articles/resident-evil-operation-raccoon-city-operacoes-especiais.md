@@ -15,6 +15,8 @@ tags:
 originalUrl: https://whiteumbrellafiles.wordpress.com/2012/01/12/resident-evil-operation-raccoon-city-operacoes-especiais/
 legacyCategories:
 - Blog Capcom Europe
+franchise: 'Resident Evil'
+game: 'Resident Evil: Operation Raccoon City'
 ---
 
 A equipe de Operações Especiais (*Special Ops*, no original) foi enviada para Raccoon City para descobrir o que estava acontecendo e conter a ameaça zumbi. Mal sabem eles que eles também lutarão contra o Serviço de Segurança da Umbrella (*Umbrella Security Service*, no original) e estarão sob o constante ataque de hordas de zumbis e B.O.W.s. Mas quem é essa equipe de soldados durões e altamente habilidosos? Leia para descobrir:

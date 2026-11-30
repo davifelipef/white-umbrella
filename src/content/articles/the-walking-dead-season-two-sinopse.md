@@ -19,6 +19,8 @@ legacyCategories:
 - Notícias
 remoteHeroImage: https://whiteumbrellafiles.wordpress.com/wp-content/uploads/2013/10/walkingdeadseason21.jpg
 heroImageAlt: walkingdeadseason2
+franchise: 'The Walking Dead'
+game: 'The Walking Dead: Season Two'
 ---
 
 The Walking Dead: Season Two continua a história de Clementine, uma jovem garota que ficou orfã por causa do apocalipse dos mortos-vivos. Deixada para se defender sozinha, ela foi obrigada a aprender como sobreviver em um mundo que enlouqueceu.

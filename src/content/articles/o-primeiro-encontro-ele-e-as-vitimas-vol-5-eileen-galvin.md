@@ -20,6 +20,7 @@ legacyCategories:
 - Silent Hill
 franchise: Silent Hill
 collection: Outro Tomo Carmesim
+game: 'Silent Hill 4: The Room'
 ---
 
 Havia um jovem deitado em seu surrado saco de dormir na passagem da Estação South Ashfield quando uma criança de cerca de 5 anos passou por ali. Ela estava segurando na mão de sua mãe. A criança vestia roupas muito bonitas. Ela também tinha olhos lindos.

@@ -16,6 +16,7 @@ legacyCategories:
 - Quadrinhos
 remoteHeroImage: https://whiteumbrellafiles.wordpress.com/wp-content/uploads/2011/12/tirinhas-de-resident-evil.jpg
 heroImageAlt: 'Tirinhas de Resident Evil #1 a #5'
+franchise: 'Resident Evil'
 ---
 
 #1

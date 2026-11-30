@@ -15,6 +15,7 @@ legacyCategories:
   - Artigos Originais
   - Resident Evil
 remoteHeroImage: https://whiteumbrellafiles.wordpress.com/wp-content/uploads/2022/07/images28529-1.jpeg
+franchise: 'Resident Evil'
 ---
 
 Nos dias atuais, a Capcom tem lançado não só novas versões para as plataformas atuais de jogos já lançados (sejam elas remasterizações ou remakes completos) mas também compilações de jogos clássicos, como na coleção de 30 anos de aniversário de Street Fighter ou, mais recentemente, o jogo Capcom Fighting Collection, que comemora o 35° aniversário da mesma série.

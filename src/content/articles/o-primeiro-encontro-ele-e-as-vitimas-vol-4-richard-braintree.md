@@ -17,6 +17,7 @@ legacyCategories:
 - Silent Hill
 franchise: Silent Hill
 collection: Outro Tomo Carmesim
+game: 'Silent Hill 4: The Room'
 ---
 
 <figure class="wp-block-image size-medium"><img alt="" class="wp-image-2683" loading="lazy" src="https://whiteumbrellafiles.wordpress.com/wp-content/uploads/2022/07/act_042225681553449134922.jpg?w=175"/></figure>

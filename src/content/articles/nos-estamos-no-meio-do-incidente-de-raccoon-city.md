@@ -25,6 +25,7 @@ legacyCategories:
 - Blog Capcom-Unity
 remoteHeroImage: https://whiteumbrellafiles.wordpress.com/wp-content/uploads/2011/12/capcom-unity.jpg
 heroImageAlt: Nós Estamos no Meio do Incidente de Raccoon City
+franchise: 'Resident Evil'
 ---
 
 Nessa data em 1998, o (felizmente fictício) T-vírus estava se espalhando por Raccoon City, transformando humanos em zumbis sem mente e liberando terrores nunca antes vistos nos poucos sobreviventes que restaram. De 22 de Setembro a 1º de Outubro, a infeção se espalhou e chegou ao ponto do exército dos EUA intervir e "esterilizar" a área inteira. E por "esterilizar" eu quero dizer "reduzí-la a pó com um míssil".

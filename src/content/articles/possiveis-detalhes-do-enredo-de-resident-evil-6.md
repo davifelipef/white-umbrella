@@ -16,6 +16,8 @@ legacyCategories:
 - Notícias
 remoteHeroImage: https://whiteumbrellafiles.wordpress.com/wp-content/uploads/2012/01/leon-and-helena.jpg
 heroImageAlt: Possíveis Detalhes do Enredo de Resident Evil 6
+franchise: 'Resident Evil'
+game: 'Resident Evil 6'
 ---
 
 Ontem, o membro da [REBR](http://www.orkut.com.br/Main#Community?cmm=156691) **B@nk C**. postou imagens da apresentação de Resident Evil onde foram liberadas algumas informações sobre o mais recente título da série em produção, Resident Evil 6.

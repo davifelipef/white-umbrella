@@ -18,6 +18,8 @@ legacyCategories:
 - 'Silent Hill 2: Novelização Oficial'
 franchise: Silent Hill
 collection: 'Silent Hill 2: Novelização Oficial'
+game: 'Silent Hill 2'
+chapter: 3
 ---
 
 "Bem-vindo à Silent Hill! Silent Hill, uma tranquila cidade turística próxima à um lago. Nós estamos alegres em recebê-los.

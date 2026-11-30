@@ -18,6 +18,8 @@ legacyCategories:
 - Blog Capcom Europe
 remoteHeroImage: https://whiteumbrellafiles.wordpress.com/wp-content/uploads/2012/01/resident-evil-6-logo.jpg
 heroImageAlt: Uma Dose de Novas Informações Sobre Resident Evil 6!
+franchise: 'Resident Evil'
+game: 'Resident Evil 6'
 ---
 
 *Tradução do post feito hoje, dia 15/02/2012, no [blog da Capcom Europe](http://www.capcom-europe.com/blog/2012/02/a-dose-of-new-resident-evil-6-information/).*

@@ -17,6 +17,8 @@ tags:
 originalUrl: https://whiteumbrellafiles.wordpress.com/2011/12/12/resident-evil-operation-raccoon-city-introducao/
 legacyCategories:
 - Uncategorized
+franchise: 'Resident Evil'
+game: 'Resident Evil: Operation Raccoon City'
 ---
 
 **Setembro de 1998...**

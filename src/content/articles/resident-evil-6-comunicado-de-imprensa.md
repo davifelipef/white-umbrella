@@ -17,6 +17,8 @@ legacyCategories:
 - Blog Capcom-Unity
 remoteHeroImage: https://whiteumbrellafiles.wordpress.com/wp-content/uploads/2012/01/resident-evil-6-logo.jpg
 heroImageAlt: 'Resident Evil 6: Comunicado de Imprensa'
+franchise: 'Resident Evil'
+game: 'Resident Evil 6'
 ---
 
 **San Mateo, Califórnia** - 19 de Janeiro de 2012 - A Capcom®, uma grande desenvolvedora e criadora de video games, está muito orgulhosa em anunciar que Resident Evil® 6 está em pleno desenvolvimento e programado para ser lançado para o sistema de video game e entretenimento Xbox 360® da Microsoft e para o sistema de entretenimento Playstation®3 no dia 20 de Novembro de 2012, com uma versão para Windows logo depois. Mesclando ação e survival horror, o mais recente título na franquia de vendas multi-milionárias é o título mais ambicioso, imersivo e cheio de recursos na série até hoje e promete ser a experiência de horror dramático do ano.

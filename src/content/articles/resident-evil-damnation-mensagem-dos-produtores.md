@@ -13,6 +13,7 @@ legacyCategories:
 - Notícias
 remoteHeroImage: https://whiteumbrellafiles.wordpress.com/wp-content/uploads/2012/03/screenshot-2012-02-24_14-44-43.jpg
 heroImageAlt: 'Resident Evil: Damnation - Mensagem dos Produtores'
+franchise: 'Resident Evil'
 ---
 
 O site Biohazard France entrou em contato com a equipe de produção do novo filme em CG da série Resident Evil e conseguiu informações sobre a produção do novo longa. Clique em "continue lendo" para ler as mensagens.

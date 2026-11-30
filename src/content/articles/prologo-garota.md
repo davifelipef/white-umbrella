@@ -15,6 +15,7 @@ legacyCategories:
 - 'Silent Hill 2: Novelização Oficial'
 franchise: Silent Hill
 collection: 'Silent Hill 2: Novelização Oficial'
+game: 'Silent Hill 2'
 ---
 
 "Parece um pouco com leite."

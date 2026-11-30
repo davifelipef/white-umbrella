@@ -28,6 +28,8 @@ originalUrl: https://whiteumbrellafiles.wordpress.com/2013/11/15/the-last-of-us-
 legacyCategories:
   - Notícias
 remoteHeroImage: https://whiteumbrellafiles.wordpress.com/wp-content/uploads/2013/11/lastofusleftbehind.jpg
+franchise: 'The Last of Us'
+game: 'The Last of Us'
 ---
 
 A **Naughty Dog** revelou, durante o evento de lançamento do PS4 exibido pela **Spike TV**, os primeiros detalhes sobre o DLC para o modo single-player de **The Last of Us**. O DLC, intitulado **Left Behind** (Deixada para Trás, em tradução livre), será lançado no início de 2014 e custará $14,99 na Playstation Store americana -  vale lembrar que **Left Behind** está incluído no **Season Pass** de The Last of Us. O DLC estará disponível para pre-order a partir do dia 19 de Novembro. Confira abaixo o teaser trailer, e mais informações extraídas do post de **Arne Meyer** no [Playstation Blog](http://blog.us.playstation.com/2013/11/14/uncharted-on-ps4-the-last-of-us-left-behind-dlc-revealed/).

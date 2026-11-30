@@ -16,6 +16,9 @@ originalUrl: https://whiteumbrellafiles.wordpress.com/2022/07/15/o-primeiro-enco
 legacyCategories:
   - Outro Tomo Carmesim
   - Silent Hill
+franchise: 'Silent Hill'
+game: 'Silent Hill 4: The Room'
+collection: 'Outro Tomo Carmesim'
 ---
 
 Havia um jovem deitado em seu surrado saco de dormir na passagem da Estação South Ashfield quando uma criança de cerca de 5 anos passou por ali. Ela estava segurando na mão de sua mãe. A criança vestia roupas muito bonitas. Ela também tinha olhos lindos.

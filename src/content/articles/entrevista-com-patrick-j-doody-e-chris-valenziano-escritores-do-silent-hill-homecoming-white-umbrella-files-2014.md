@@ -20,6 +20,7 @@ legacyCategories:
 - Entrevistas
 - Silent Hill
 franchise: Silent Hill
+game: 'Silent Hill: Homecoming'
 ---
 
 #### **Questões sobre trabalho**

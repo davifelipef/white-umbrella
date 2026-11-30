@@ -21,6 +21,8 @@ tags:
 originalUrl: https://whiteumbrellafiles.wordpress.com/2013/11/08/entrevista-com-dave-fennoy-dublador-de-lee-everett-white-umbrella-files-2013/
 legacyCategories:
 - Entrevistas
+franchise: 'The Walking Dead'
+game: 'The Walking Dead'
 ---
 
 **1. Desde quando você trabalha como dublador de video game? Você pode mencionar outros jogos nos quais você trabalhou antes de The Walking Dead?**

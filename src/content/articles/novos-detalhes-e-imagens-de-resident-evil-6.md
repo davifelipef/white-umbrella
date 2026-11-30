@@ -20,6 +20,8 @@ legacyCategories:
 - Blog Capcom-Unity
 remoteHeroImage: https://whiteumbrellafiles.wordpress.com/wp-content/uploads/2012/01/resident-evil-6-logo.jpg
 heroImageAlt: Novos Detalhes e Imagens de Resident Evil 6
+franchise: 'Resident Evil'
+game: 'Resident Evil 6'
 ---
 
 *Tradução do post feito por Brelston hoje, dia 15/02/2012, em seu [blog na Capcom-Unity](http://www.capcom-unity.com/brelston/blog/2012/02/15/fresh_details_and_new_screens_for_resident_evil_6).*

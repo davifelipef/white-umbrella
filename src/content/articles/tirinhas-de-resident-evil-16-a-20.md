@@ -12,6 +12,7 @@ originalUrl: https://whiteumbrellafiles.wordpress.com/2012/01/05/tirinhas-de-res
 legacyCategories:
 - Fanwork
 - Quadrinhos
+franchise: 'Resident Evil'
 ---
 
 #16

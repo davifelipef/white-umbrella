@@ -17,6 +17,7 @@ originalUrl: https://whiteumbrellafiles.wordpress.com/2011/12/12/aviso-da-umbrel
 legacyCategories:
 - Inserted Evil
 collection: Inserted Evil
+franchise: 'Resident Evil'
 ---
 
 *(Umbrella Warning)*

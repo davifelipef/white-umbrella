@@ -17,6 +17,7 @@ legacyCategories:
 - Silent Hill
 franchise: Silent Hill
 collection: Outro Tomo Carmesim
+game: 'Silent Hill 4: The Room'
 ---
 
 *Cerca de 10 anos atrás...*

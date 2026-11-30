@@ -15,6 +15,8 @@ legacyCategories:
 - 'Silent Hill 2: Novelização Oficial'
 franchise: Silent Hill
 collection: 'Silent Hill 2: Novelização Oficial'
+game: 'Silent Hill 2'
+chapter: 1
 ---
 
 No outro lado das manchas sujas, havia uma visão de si próprio. Refletida no espelho havia sua própria face, árdua e dura, como o rosto de um cadáver.

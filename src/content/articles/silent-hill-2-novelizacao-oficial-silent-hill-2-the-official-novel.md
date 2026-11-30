@@ -15,6 +15,7 @@ legacyCategories:
 - 'Silent Hill 2: Novelização Oficial'
 franchise: Silent Hill
 collection: 'Silent Hill 2: Novelização Oficial'
+game: 'Silent Hill 2'
 ---
 
 ## **Silent Hill 2: The Official Novel**

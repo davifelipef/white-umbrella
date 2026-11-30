@@ -13,6 +13,8 @@ legacyCategories:
 - Atualizações
 remoteHeroImage: https://whiteumbrellafiles.wordpress.com/wp-content/uploads/2012/01/resident-evil-revelations-logo.jpg
 heroImageAlt: Resident Evil Revelations - Término da Postagem dos Files Traduzidos
+franchise: 'Resident Evil'
+game: 'Resident Evil: Revelations'
 ---
 
 Hoje terminei de postar os files de **Resident Evil Revelations** traduzidos por **Alex** baseado na [transcrição](http://www.the-horror.com/forums/showthread.php?9083-Resident-Evil-Revelations-FILES-(Spoilers-obviously)) de **News Bot**, totalizando 26 files.
