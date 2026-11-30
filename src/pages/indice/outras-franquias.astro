@@ -6,6 +6,8 @@ import TaxonomySection from "../../components/taxonomy/TaxonomySection.astro";
 
 import { getPublishedArticles } from "../../utils/articles";
 
+import { getPublishedBooks } from "../../utils/books";
+
 import {
   buildTaxonomy,
   getOtherFranchises,
@@ -17,7 +19,9 @@ import { getFranchiseUrl } from "../../data/franchises";
 const base = import.meta.env.BASE_URL.replace(/\/$/, "");
 
 const articles = await getPublishedArticles();
-const taxonomy = buildTaxonomy(articles);
+const books = await getPublishedBooks();
+
+const taxonomy = buildTaxonomy(articles, books);
 
 const franchises = getOtherFranchises(taxonomy).map((franchise) => ({
   ...franchise,

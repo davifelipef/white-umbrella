@@ -1,0 +1,434 @@
+---
+import { Image } from "astro:assets";
+
+import BaseLayout from "./BaseLayout.astro";
+import BookContents from "../components/books/BookContents.astro";
+
+import { getBookArticleIds, type Book } from "../utils/books";
+
+import type { Article } from "../utils/articles";
+
+import { SITE_TITLE } from "../consts";
+
+import { getFranchise, getFranchiseUrl } from "../data/franchises";
+
+import { getGame, getGameUrl } from "../data/games";
+
+interface Props {
+  book: Book;
+  articles: Article[];
+}
+
+const { book, articles } = Astro.props;
+const { data } = book;
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+
+const count = getBookArticleIds(book).length;
+
+const franchise = getFranchise(data.franchise.trim());
+
+const franchiseUrl = getFranchiseUrl(franchise);
+
+const franchiseBooksUrl = `${franchiseUrl}#livros-traduzidos`;
+
+const games = data.games.map((name) => getGame(name.trim(), franchise.name));
+---
+
+<BaseLayout
+  title={`${data.title} | ${SITE_TITLE}`}
+  description={data.description}
+  image={data.coverImage}
+>
+  <div class="container book-page">
+    <nav class="breadcrumb" aria-label="Navegação estrutural">
+      <a href={`${base}/`}>Início</a>
+
+      <span aria-hidden="true">/</span>
+
+      <a href={`${base}/indice/`}>Índice de conteúdos</a>
+
+      <span aria-hidden="true">/</span>
+
+      {!franchise.featured && (
+        <>
+          <a href={`${base}/indice/outras-franquias/`}>Outras franquias</a>
+
+          <span aria-hidden="true">/</span>
+        </>
+      )}
+
+      <a href={franchiseUrl}>{franchise.name}</a>
+
+      <span aria-hidden="true">/</span>
+
+      <a href={franchiseBooksUrl}>Livros Traduzidos</a>
+
+      <span aria-hidden="true">/</span>
+
+      <span aria-current="page">{data.title}</span>
+    </nav>
+
+    <article class="book">
+      <header class="book-header">
+        <div class="book-heading">
+          <a href={getFranchiseUrl(franchise)} class="book-franchise">
+            {franchise.name}
+          </a>
+
+          <h1>{data.title}</h1>
+
+          {data.originalTitle && (
+            <p class="original-title">{data.originalTitle}</p>
+          )}
+
+          <p class="translation-count">
+            {count}
+            {count === 1 ? " conteúdo traduzido" : " conteúdos traduzidos"}
+          </p>
+        </div>
+
+        {data.coverImage && (
+          <div class="book-cover">
+            <Image
+              src={data.coverImage}
+              alt={data.coverImageAlt}
+              width={480}
+              format="webp"
+              loading="eager"
+            />
+          </div>
+        )}
+      </header>
+
+      <div class="book-body">
+        <section class="book-description" aria-label="Descrição do livro">
+          <p>{data.description}</p>
+        </section>
+
+        {games.length > 0 && (
+          <section class="related-games">
+            <h2>Jogos relacionados</h2>
+
+            <ul class="game-list">
+              {games.map((game) => (
+                <li>
+                  <a href={getGameUrl(game)} class="game-tag">
+                    {game.name}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
+        <section
+          id="sumario"
+          class="book-contents-section"
+          aria-labelledby="contents-heading"
+        >
+          <h2 id="contents-heading">Sumário</h2>
+
+          <BookContents items={data.contents} articles={articles} />
+        </section>
+
+        {(data.translationCredits.length > 0 ||
+          data.source ||
+          data.sourceUrl) && (
+          <section class="book-credits">
+            <h2>Créditos e fonte</h2>
+
+            {data.translationCredits.map((credit) => (
+              <p>
+                <strong>
+                  Tradução {credit.from}/{credit.to}:
+                </strong>{" "}
+                {credit.translator}
+              </p>
+            ))}
+
+            {(data.source || data.sourceUrl) && (
+              <p>
+                <strong>Fonte:</strong>{" "}
+                {data.sourceUrl ? (
+                  <a
+                    href={data.sourceUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    {data.source ?? data.sourceUrl}
+                  </a>
+                ) : (
+                  data.source
+                )}
+              </p>
+            )}
+          </section>
+        )}
+
+        <footer class="book-footer">
+          <a href={franchiseBooksUrl} class="back-link">
+            ← Voltar para os livros traduzidos
+          </a>
+        </footer>
+      </div>
+    </article>
+  </div>
+</BaseLayout>
+
+<style>
+  .book-page {
+    padding-block: var(--space-xl);
+  }
+
+  .breadcrumb {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+
+    margin-bottom: var(--space-xl);
+
+    font-family: var(--font-heading);
+    font-size: 0.95rem;
+    color: var(--color-text-secondary);
+  }
+
+  .breadcrumb a {
+    color: var(--color-text-secondary);
+    text-decoration: none;
+  }
+
+  .breadcrumb a:hover {
+    color: var(--color-accent);
+  }
+
+  .book {
+    max-width: 1100px;
+    margin-inline: auto;
+  }
+
+  .book-header {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2xl);
+
+    margin-bottom: var(--space-xl);
+    padding-bottom: var(--space-xl);
+
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .book-heading {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .book-franchise {
+    display: inline-block;
+
+    margin-bottom: var(--space-md);
+    padding: 0.25rem 0.75rem;
+
+    background: var(--color-brand);
+    color: var(--color-on-brand);
+
+    font-family: var(--font-heading);
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    text-decoration: none;
+
+    transition: background-color var(--transition-fast);
+  }
+
+  .book-franchise:hover {
+    background: var(--color-brand-hover);
+    color: var(--color-on-brand);
+  }
+
+  h1 {
+    margin-bottom: var(--space-sm);
+
+    font-size: clamp(2.5rem, 4.5vw, 4.5rem);
+    text-transform: uppercase;
+  }
+
+  .original-title {
+    margin: 0 0 var(--space-md);
+
+    font-size: 1.25rem;
+    font-style: italic;
+    color: var(--color-text-secondary);
+  }
+
+  .translation-count {
+    margin: 0;
+
+    font-family: var(--font-heading);
+    font-size: 1.1rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+
+    color: var(--color-text-secondary);
+  }
+
+  .book-cover {
+    flex: 0 0 240px;
+  }
+
+  .book-cover img {
+    width: 100%;
+    height: auto;
+    max-height: 360px;
+
+    object-fit: contain;
+
+    filter: drop-shadow(0 6px 12px rgb(0 0 0 / 20%));
+  }
+
+  .book-body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xl);
+
+    max-width: var(--article-width);
+    margin-inline: auto;
+  }
+
+  .book-description {
+    font-size: 1.15rem;
+    line-height: 1.85;
+  }
+
+  .book-description p {
+    margin: 0;
+  }
+
+  .related-games h2 {
+    margin-bottom: var(--space-md);
+
+    font-size: 1.5rem;
+    text-transform: uppercase;
+  }
+
+  .game-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-sm);
+
+    margin: 0;
+    padding: 0;
+
+    list-style: none;
+  }
+
+  .game-tag {
+    display: inline-block;
+
+    padding: 0.35rem 0.85rem;
+
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+
+    font-family: var(--font-heading);
+    font-size: 1rem;
+    font-weight: 600;
+    text-decoration: none;
+
+    color: var(--color-text);
+
+    transition:
+      border-color var(--transition-fast),
+      color var(--transition-fast);
+  }
+
+  .game-tag:hover {
+    border-color: var(--color-accent);
+    color: var(--color-accent);
+  }
+
+  .book-contents-section {
+    padding: var(--space-xl);
+
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-top: 3px solid var(--color-brand);
+
+    scroll-margin-top: var(--space-xl);
+  }
+
+  .book-contents-section h2 {
+    margin-bottom: var(--space-lg);
+    padding-bottom: var(--space-md);
+
+    border-bottom: 1px solid var(--color-border);
+
+    text-transform: uppercase;
+  }
+
+  .book-credits {
+    padding: var(--space-lg);
+
+    background: var(--color-surface);
+    border-left: 3px solid var(--color-accent);
+  }
+
+  .book-credits h2 {
+    font-size: 1.5rem;
+    text-transform: uppercase;
+  }
+
+  .book-credits p:last-child {
+    margin-bottom: 0;
+  }
+
+  .book-footer {
+    padding-top: var(--space-xl);
+
+    border-top: 1px solid var(--color-border);
+  }
+
+  .back-link {
+    font-family: var(--font-heading);
+    font-size: 1.1rem;
+    font-weight: 700;
+    text-decoration: none;
+    text-transform: uppercase;
+  }
+
+  @media (max-width: 768px) {
+    .book-header {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: var(--space-lg);
+    }
+
+    .book-cover {
+      flex: none;
+      width: 100%;
+      max-width: 200px;
+      align-self: center;
+    }
+  }
+
+  @media (max-width: 600px) {
+    .breadcrumb {
+      font-size: 0.85rem;
+    }
+
+    .book-description {
+      font-size: 1.05rem;
+      line-height: 1.75;
+    }
+
+    .book-contents-section {
+      padding: var(--space-md);
+    }
+
+    .original-title {
+      font-size: 1.1rem;
+    }
+  }
+</style>

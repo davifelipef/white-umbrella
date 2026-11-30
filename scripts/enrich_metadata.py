@@ -165,6 +165,13 @@ def enrich_metadata(metadata, slug):
     conflicts = []
 
     def add(field, value):
+        # Não restaurar coleções de publicações
+        # que já pertencem a livros.
+        if field == "collection" and has_value(
+            metadata.get("book")
+        ):
+            return
+
         current = metadata.get(field)
 
         if has_value(current):
@@ -207,7 +214,7 @@ def enrich_metadata(metadata, slug):
         or additions.get("collection")
     )
 
-    if not collection:
+    if not collection and not has_value(metadata.get("book")):
         candidates = set(COLLECTION_RULES).intersection(legacy)
 
         if len(candidates) == 1:

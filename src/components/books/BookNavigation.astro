@@ -1,0 +1,261 @@
+---
+import { getBookUrl, type BookNavigation } from "../../utils/books";
+
+import { getArticleUrl } from "../../utils/articles";
+
+interface Props {
+  navigation: BookNavigation;
+}
+
+const { navigation } = Astro.props;
+const { book, previous, next } = navigation;
+
+const bookUrl = getBookUrl(book);
+---
+
+<nav
+  class="book-navigation"
+  aria-label="Navegação entre conteúdos do livro"
+  data-pagefind-ignore
+>
+  <div class="book-navigation-header">
+    <span class="book-context">Esta publicação faz parte de</span>
+
+    <a href={bookUrl} class="book-title">
+      {book.data.title}
+    </a>
+
+    <a href={`${bookUrl}#sumario`} class="contents-link">
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        width="18"
+        height="18"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <path d="M8 6h13" />
+        <path d="M8 12h13" />
+        <path d="M8 18h13" />
+        <path d="M3 6h.01" />
+        <path d="M3 12h.01" />
+        <path d="M3 18h.01" />
+      </svg>
+      Voltar ao sumário
+    </a>
+  </div>
+
+  {(previous || next) && (
+    <div class="chapter-navigation">
+      {previous && (
+        <a
+          href={getArticleUrl(previous)}
+          class="chapter-link previous"
+          rel="prev"
+        >
+          <span class="chapter-direction">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M19 12H5" />
+              <path d="m12 19-7-7 7-7" />
+            </svg>
+            Anterior
+          </span>
+
+          <span class="chapter-title">{previous.data.title}</span>
+        </a>
+      )}
+
+      {next && (
+        <a href={getArticleUrl(next)} class="chapter-link next" rel="next">
+          <span class="chapter-direction">
+            Próximo
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M5 12h14" />
+              <path d="m12 5 7 7-7 7" />
+            </svg>
+          </span>
+
+          <span class="chapter-title">{next.data.title}</span>
+        </a>
+      )}
+    </div>
+  )}
+</nav>
+
+<style>
+  .book-navigation {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-lg);
+
+    margin-bottom: var(--space-xl);
+    padding: var(--space-lg);
+
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-top: 3px solid var(--color-brand);
+  }
+
+  .book-navigation-header {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-xs);
+
+    text-align: center;
+  }
+
+  .book-context {
+    font-family: var(--font-heading);
+    font-size: 0.85rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+
+    color: var(--color-text-secondary);
+  }
+
+  .book-title {
+    font-family: var(--font-heading);
+    font-size: 1.75rem;
+    font-weight: 700;
+    line-height: 1.2;
+    text-transform: uppercase;
+    text-decoration: none;
+
+    color: var(--color-text);
+  }
+
+  .book-title:hover {
+    color: var(--color-accent);
+  }
+
+  .contents-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-sm);
+
+    margin-top: var(--space-sm);
+
+    font-family: var(--font-heading);
+    font-size: 1rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    text-decoration: none;
+  }
+
+  .chapter-navigation {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-md);
+
+    padding-top: var(--space-lg);
+    border-top: 1px solid var(--color-border);
+  }
+
+  .chapter-link {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+
+    min-width: 0;
+    padding: var(--space-md);
+
+    border: 1px solid var(--color-border);
+
+    color: var(--color-text);
+    text-decoration: none;
+
+    transition:
+      border-color var(--transition-fast),
+      background-color var(--transition-fast);
+  }
+
+  .chapter-link:hover {
+    border-color: var(--color-accent);
+    background: var(--color-background);
+  }
+
+  .previous {
+    grid-column: 1;
+    align-items: flex-start;
+    text-align: left;
+  }
+
+  .next {
+    grid-column: 2;
+    align-items: flex-end;
+    text-align: right;
+  }
+
+  .chapter-direction {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-sm);
+
+    font-family: var(--font-heading);
+    font-size: 0.9rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+
+    color: var(--color-accent);
+  }
+
+  .chapter-title {
+    font-family: var(--font-heading);
+    font-size: 1.25rem;
+    font-weight: 700;
+    line-height: 1.25;
+  }
+
+  svg {
+    flex-shrink: 0;
+  }
+
+  @media (max-width: 600px) {
+    .book-navigation {
+      padding: var(--space-md);
+    }
+
+    .book-title {
+      font-size: 1.5rem;
+    }
+
+    .chapter-navigation {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .previous,
+    .next {
+      grid-column: 1;
+    }
+  }
+</style>

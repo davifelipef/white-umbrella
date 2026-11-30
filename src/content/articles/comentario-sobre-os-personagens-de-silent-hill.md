@@ -25,7 +25,7 @@ legacyCategories:
 - Livros Traduzidos
 - Silent Hill
 franchise: Silent Hill
-collection: Livro das Memórias Perdidas
+book: 'livro-das-memorias-perdidas'
 ---
 
 A história da qual o horror se originou. Vamos olhar novamente para o significado dado para os personagens que aparecem no jogo.

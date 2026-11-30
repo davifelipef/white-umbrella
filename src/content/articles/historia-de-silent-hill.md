@@ -18,7 +18,7 @@ legacyCategories:
 - Livro das Memórias Perdidas
 - Livros Traduzidos
 franchise: Silent Hill
-collection: Livro das Memórias Perdidas
+book: 'livro-das-memorias-perdidas'
 ---
 
 |  |  |  |

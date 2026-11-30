@@ -1,4 +1,5 @@
 import type { Article } from "./articles";
+import type { Book } from "./books";
 
 import {
     getFranchise,
@@ -19,6 +20,7 @@ export interface Taxonomy {
     franchises: Franchise[];
     games: Game[];
     collections: Collection[];
+    books: Book[];
 }
 
 interface TaxonomyEntry {
@@ -38,6 +40,7 @@ const collator = new Intl.Collator("pt-BR", {
 const reservedFranchiseSlugs = new Set([
     "jogos",
     "colecoes",
+    "livros",
     "outras-franquias",
 ]);
 
@@ -85,7 +88,7 @@ function registerEntry<T extends FranchiseEntry>(
     entries: Map<string, T>,
     entry: T,
     type: string,
-    articleId: string
+    sourceId: string
 ): void {
     const existing = entries.get(entry.name);
 
@@ -94,14 +97,17 @@ function registerEntry<T extends FranchiseEntry>(
             `Associação inconsistente em ${type}: ` +
             `"${entry.name}" está associado às franquias ` +
             `"${existing.franchise}" e "${entry.franchise}". ` +
-            `Publicação: ${articleId}.`
+            `Origem: ${sourceId}.`
         );
     }
 
     entries.set(entry.name, entry);
 }
 
-export function buildTaxonomy(articles: Article[]): Taxonomy {
+export function buildTaxonomy(
+    articles: Article[],
+    books: Book[] = []
+): Taxonomy {
     const franchises = new Map<string, Franchise>();
     const games = new Map<string, Game>();
     const collections = new Map<string, Collection>();
@@ -114,11 +120,12 @@ export function buildTaxonomy(articles: Article[]): Taxonomy {
         const franchise = article.data.franchise?.trim();
         const game = article.data.game?.trim();
         const collection = article.data.collection?.trim();
+        const book = article.data.book?.trim();
 
         if (!franchise) {
-            if (game || collection) {
+            if (game || collection || book) {
                 throw new Error(
-                    `Publicação com jogo ou coleção sem franquia: ` +
+                    `Publicação com jogo, coleção ou livro sem franquia: ` +
                     `${article.id}.`
                 );
             }
@@ -147,10 +154,50 @@ export function buildTaxonomy(articles: Article[]): Taxonomy {
         }
     }
 
+    const publishedBooks = books
+        .filter((book) => !book.data.draft)
+        .sort((a, b) =>
+            collator.compare(a.data.title, b.data.title)
+        );
+
+    // Registrar franquias e jogos associados aos livros.
+    for (const book of publishedBooks) {
+        const franchise = book.data.franchise.trim();
+
+        if (!franchise) {
+            throw new Error(
+                `Livro sem franquia: ${book.id}.`
+            );
+        }
+
+        franchises.set(
+            franchise,
+            getFranchise(franchise)
+        );
+
+        for (const name of book.data.games) {
+            const game = name.trim();
+
+            if (!game) {
+                throw new Error(
+                    `Jogo inválido no livro: ${book.id}.`
+                );
+            }
+
+            registerEntry(
+                games,
+                getGame(game, franchise),
+                "jogos",
+                `livro:${book.id}`
+            );
+        }
+    }
+
     const taxonomy: Taxonomy = {
         franchises: sortByName([...franchises.values()]),
         games: sortByName([...games.values()]),
         collections: sortByName([...collections.values()]),
+        books: publishedBooks,
     };
 
     validateSlugs(

@@ -5,7 +5,15 @@ import TaxonomyGrid from "../../components/taxonomy/TaxonomyGrid.astro";
 import TaxonomySection from "../../components/taxonomy/TaxonomySection.astro";
 import TaxonomyArticleList from "../../components/taxonomy/TaxonomyArticleList.astro";
 
+import BookCard from "../../components/books/BookCard.astro";
+
 import { getPublishedArticles } from "../../utils/articles";
+
+import {
+  getPublishedBooks,
+  getBooksByFranchise,
+  getBooksByGame,
+} from "../../utils/books";
 
 import {
   buildTaxonomy,
@@ -25,7 +33,9 @@ import type { Taxonomy } from "../../utils/taxonomy";
 
 export async function getStaticPaths() {
   const articles = await getPublishedArticles();
-  const taxonomy = buildTaxonomy(articles);
+  const books = await getPublishedBooks();
+
+  const taxonomy = buildTaxonomy(articles, books);
 
   return taxonomy.franchises.map((franchise) => ({
     params: {
@@ -49,9 +59,12 @@ const { franchise, articles, taxonomy } = Astro.props;
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, "");
 
+const books = getBooksByFranchise(taxonomy.books, franchise.name);
+
 const games = getGamesByFranchise(taxonomy, franchise.name).map((game) => ({
   ...game,
   count: getArticlesByGame(articles, game.name).length,
+  bookCount: getBooksByGame(books, game.name).length,
 }));
 
 const collections = getCollectionsByFranchise(taxonomy, franchise.name).map(
@@ -62,7 +75,10 @@ const collections = getCollectionsByFranchise(taxonomy, franchise.name).map(
 );
 
 const generalArticles = articles.filter(
-  (article) => !article.data.game?.trim() && !article.data.collection?.trim(),
+  (article) =>
+    !article.data.game?.trim() &&
+    !article.data.collection?.trim() &&
+    !article.data.book?.trim(),
 );
 
 const breadcrumbs = [
@@ -89,14 +105,18 @@ if (!franchise.featured) {
   {games.length > 0 && (
     <TaxonomySection
       title="Jogos"
-      description="Explore as publicações organizadas por jogo."
+      description="Explore as publicações e os livros organizados por jogo."
       id="jogos"
     >
       <TaxonomyGrid columns={3}>
         {games.map((game) => (
           <TaxonomyCard
             title={game.name}
-            description={game.description}
+            description={
+              game.bookCount > 0
+                ? `${game.description} ${game.bookCount} ${game.bookCount === 1 ? "livro relacionado" : "livros relacionados"}.`
+                : game.description
+            }
             href={getGameUrl(game)}
             count={game.count}
           />
@@ -119,6 +139,20 @@ if (!franchise.featured) {
             href={getCollectionUrl(collection)}
             count={collection.count}
           />
+        ))}
+      </TaxonomyGrid>
+    </TaxonomySection>
+  )}
+
+  {books.length > 0 && (
+    <TaxonomySection
+      title="Livros Traduzidos"
+      description="Explore os livros, guias oficiais, novelizações e outras obras relacionadas a esta franquia."
+      id="livros-traduzidos"
+    >
+      <TaxonomyGrid columns={3}>
+        {books.map((book) => (
+          <BookCard book={book} />
         ))}
       </TaxonomyGrid>
     </TaxonomySection>

@@ -1,0 +1,137 @@
+---
+import type { BookContentItem } from "../../utils/books";
+
+import { getArticleUrl, type Article } from "../../utils/articles";
+
+interface Props {
+  items: BookContentItem[];
+  articles: Article[];
+  level?: number;
+}
+
+const { items, articles, level = 0 } = Astro.props;
+
+const articleMap = new Map(
+  articles
+    .filter((article) => !article.data.draft)
+    .map((article) => [article.id, article]),
+);
+---
+
+<ul class:list={["book-contents", { "root-contents": level === 0 }]}>
+  {items.map((item) => {
+    const article = item.article ? articleMap.get(item.article) : undefined;
+
+    const hasChildren = Boolean(item.items?.length);
+
+    if (item.article && !article) {
+      throw new Error(`Publicação não encontrada no sumário: ${item.article}.`);
+    }
+
+    return (
+      <li class:list={["contents-item", { "contents-section": hasChildren }]}>
+        {article ? (
+          <a href={getArticleUrl(article)} class="contents-link">
+            {item.title}
+          </a>
+        ) : (
+          <span class:list={["contents-title", { untranslated: !hasChildren }]}>
+            {item.title}
+          </span>
+        )}
+
+        {item.items && item.items.length > 0 && (
+          <Astro.self
+            items={item.items}
+            articles={articles}
+            level={level + 1}
+          />
+        )}
+      </li>
+    );
+  })}
+</ul>
+
+<style>
+  .book-contents {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+
+    margin: var(--space-sm) 0 0;
+    padding-left: var(--space-lg);
+
+    border-left: 1px solid var(--color-border);
+    list-style: none;
+  }
+
+  .root-contents {
+    gap: var(--space-md);
+
+    margin: 0;
+    padding: 0;
+
+    border-left: 0;
+  }
+
+  .contents-item {
+    margin: 0;
+
+    font-size: 1.05rem;
+    line-height: 1.6;
+  }
+
+  .contents-title {
+    color: var(--color-text);
+  }
+
+  .contents-link {
+    color: var(--color-accent);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+  }
+
+  .contents-link:hover {
+    color: var(--color-text);
+  }
+
+  .contents-section > .contents-title,
+  .contents-section > .contents-link {
+    font-weight: 600;
+  }
+
+  .root-contents > .contents-section {
+    padding-block: var(--space-sm);
+  }
+
+  .root-contents > .contents-section > .contents-title,
+  .root-contents > .contents-section > .contents-link {
+    font-family: var(--font-heading);
+    font-size: 1.5rem;
+    font-weight: 700;
+  }
+
+  .untranslated {
+    color: var(--color-text-secondary);
+  }
+
+  @media (max-width: 600px) {
+    .book-contents {
+      padding-left: var(--space-md);
+    }
+
+    .root-contents {
+      padding-left: 0;
+    }
+
+    .contents-item {
+      font-size: 1rem;
+    }
+
+    .root-contents > .contents-section > .contents-title,
+    .root-contents > .contents-section > .contents-link {
+      font-size: 1.35rem;
+    }
+  }
+</style>

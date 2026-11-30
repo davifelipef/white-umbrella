@@ -25,7 +25,7 @@ legacyCategories:
 - Livros Traduzidos
 - Silent Hill
 franchise: Silent Hill
-collection: Livro das Memórias Perdidas
+book: 'livro-das-memorias-perdidas'
 ---
 
 Não se limitando a simples introduções de personagens, a abertura apresenta eventos que acontecem antes do início do jogo. Depois do final "Bom+", a imagem em uma seção da abertura é alterada.

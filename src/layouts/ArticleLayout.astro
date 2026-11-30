@@ -4,20 +4,35 @@ import ArticleImage from "../components/ArticleImage.astro";
 import ArticleMeta from "../components/ArticleMeta.astro";
 import FormattedDate from "../components/FormattedDate.astro";
 
+import BookNavigation from "../components/books/BookNavigation.astro";
+
 import type { Article } from "../utils/articles";
+
+import {
+  getBookUrl,
+  type BookNavigation as BookNavigationData,
+} from "../utils/books";
+
 import { SITE_TITLE } from "../consts";
 import { getCategoryUrl } from "../data/categories";
 
+import { getFranchise, getFranchiseUrl } from "../data/franchises";
+
 interface Props {
   article: Article;
+  bookNavigation?: BookNavigationData;
 }
 
-const { article } = Astro.props;
+const { article, bookNavigation } = Astro.props;
 const { data } = article;
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, "");
 
 const categoryUrl = getCategoryUrl(data.category);
+
+const book = bookNavigation?.book;
+
+const franchise = book ? getFranchise(book.data.franchise.trim()) : undefined;
 ---
 
 <BaseLayout
@@ -31,7 +46,29 @@ const categoryUrl = getCategoryUrl(data.category);
 
       <span aria-hidden="true">/</span>
 
-      <a href={categoryUrl}>{data.category}</a>
+      {book && franchise ? (
+        <>
+          <a href={`${base}/indice/`}>Índice de conteúdos</a>
+
+          <span aria-hidden="true">/</span>
+
+          {!franchise.featured && (
+            <>
+              <a href={`${base}/indice/outras-franquias/`}>Outras franquias</a>
+
+              <span aria-hidden="true">/</span>
+            </>
+          )}
+
+          <a href={getFranchiseUrl(franchise)}>{franchise.name}</a>
+
+          <span aria-hidden="true">/</span>
+
+          <a href={getBookUrl(book)}>{book.data.title}</a>
+        </>
+      ) : (
+        <a href={categoryUrl}>{data.category}</a>
+      )}
 
       <span aria-hidden="true">/</span>
 
@@ -101,26 +138,13 @@ const categoryUrl = getCategoryUrl(data.category);
           </div>
         )}
 
-        {data.originalUrl && (
-          <div class="legacy-notice">
-            <p>
-              Esta publicação faz parte do acervo original do White Umbrella
-              Files.
-            </p>
-
-            <a
-              href={data.originalUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Consultar publicação original ↗
-            </a>
-          </div>
+        {bookNavigation ? (
+          <BookNavigation navigation={bookNavigation} />
+        ) : (
+          <a href={`${base}/`} class="back-link">
+            ← Voltar para a página inicial
+          </a>
         )}
-
-        <a href={`${base}/`} class="back-link">
-          ← Voltar para a página inicial
-        </a>
       </footer>
     </article>
   </div>
@@ -311,21 +335,6 @@ const categoryUrl = getCategoryUrl(data.category);
     font-family: var(--font-heading);
     font-weight: 600;
     font-size: 0.95rem;
-  }
-
-  .legacy-notice {
-    margin-bottom: var(--space-xl);
-    padding: var(--space-lg);
-
-    border: 1px solid var(--color-border);
-    background-color: var(--color-surface);
-
-    font-size: 0.9rem;
-    color: var(--color-text-secondary);
-  }
-
-  .legacy-notice p {
-    margin-bottom: 0.5rem;
   }
 
   .back-link {

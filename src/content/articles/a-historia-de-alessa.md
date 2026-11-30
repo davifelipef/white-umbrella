@@ -24,7 +24,7 @@ legacyCategories:
 - Livro das Memórias Perdidas
 - Livros Traduzidos
 franchise: Silent Hill
-collection: Livro das Memórias Perdidas
+book: 'livro-das-memorias-perdidas'
 ---
 
 Silenti Hill é uma cidade onde um deus sinistro é adorado, e onde aqueles que mantém a escuridão em seus corações se reúnem. Esse é um olhar para a metade da vida da jovem garota da qual tudo se originou.

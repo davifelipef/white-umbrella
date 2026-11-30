@@ -5,6 +5,7 @@ import TaxonomyGrid from "../../components/taxonomy/TaxonomyGrid.astro";
 import TaxonomySection from "../../components/taxonomy/TaxonomySection.astro";
 
 import { getPublishedArticles } from "../../utils/articles";
+import { getPublishedBooks } from "../../utils/books";
 
 import {
   buildTaxonomy,
@@ -18,7 +19,9 @@ import { getFranchiseUrl } from "../../data/franchises";
 const base = import.meta.env.BASE_URL.replace(/\/$/, "");
 
 const articles = await getPublishedArticles();
-const taxonomy = buildTaxonomy(articles);
+const books = await getPublishedBooks();
+
+const taxonomy = buildTaxonomy(articles, books);
 
 const featuredFranchises = getFeaturedFranchises(taxonomy);
 const otherFranchises = getOtherFranchises(taxonomy);
@@ -36,7 +39,7 @@ const otherArticlesCount = otherFranchises.reduce(
 const title = "Índice de conteúdos";
 
 const description =
-  "Explore o acervo do White Umbrella organizado por franquias, jogos e coleções. Encontre artigos, entrevistas, documentos e traduções sobre o universo dos jogos de terror.";
+  "Explore o acervo do White Umbrella organizado por franquias, jogos, coleções e livros. Encontre artigos, entrevistas, documentos e traduções sobre o universo dos jogos de terror.";
 ---
 
 <TaxonomyLayout

@@ -30,7 +30,7 @@ legacyCategories:
 - Livro das Memórias Perdidas
 - Livros Traduzidos
 franchise: Silent Hill
-collection: Livro das Memórias Perdidas
+book: 'livro-das-memorias-perdidas'
 ---
 
 Um diagrama das inter-relações dos personagens da série centralizado ao redor de Alessa, que é repetidamente reencarnada. Um profundo conhecimento é provavelmente atingido ao resumir as relações com a organização religiosa.

@@ -5,10 +5,20 @@ import ArticleLayout from "../../layouts/ArticleLayout.astro";
 
 import { getPublishedArticles } from "../../utils/articles";
 
+import {
+  getPublishedBooks,
+  getBookNavigation,
+  validateBooks,
+  type BookNavigation,
+} from "../../utils/books";
+
 import type { Article } from "../../utils/articles";
 
 export async function getStaticPaths() {
   const articles = await getPublishedArticles();
+  const books = await getPublishedBooks();
+
+  validateBooks(books, articles);
 
   return articles.map((article) => ({
     params: {
@@ -17,19 +27,21 @@ export async function getStaticPaths() {
 
     props: {
       article,
+      bookNavigation: getBookNavigation(article, books, articles),
     },
   }));
 }
 
 interface Props {
   article: Article;
+  bookNavigation?: BookNavigation;
 }
 
-const { article } = Astro.props;
+const { article, bookNavigation } = Astro.props;
 
 const { Content } = await render(article);
 ---
 
-<ArticleLayout article={article}>
+<ArticleLayout article={article} bookNavigation={bookNavigation}>
   <Content />
 </ArticleLayout>

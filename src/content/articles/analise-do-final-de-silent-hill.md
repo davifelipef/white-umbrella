@@ -26,7 +26,7 @@ legacyCategories:
 - Livros Traduzidos
 - Silent Hill
 franchise: Silent Hill
-collection: Livro das Memórias Perdidas
+book: 'livro-das-memorias-perdidas'
 ---
 
 O primeiro jogo tinha quatro conclusões que acontecem dependendo das ações do protagonista. Vamos reafirmar suas respectivas diferenças.

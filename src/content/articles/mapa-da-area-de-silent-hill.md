@@ -13,7 +13,7 @@ legacyCategories:
 - Livro das Memórias Perdidas
 - Silent Hill
 franchise: Silent Hill
-collection: Livro das Memórias Perdidas
+book: 'livro-das-memorias-perdidas'
 ---
 
 Silent Hill é uma cidade rural localizada no nordeste dos Estados Unidos. Para começar, vamos olhar o sumário dos locais e edifícios que se tornaram o cenário para a série.

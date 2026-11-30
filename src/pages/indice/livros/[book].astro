@@ -1,0 +1,37 @@
+---
+import type { GetStaticPaths } from "astro";
+
+import BookLayout from "../../../layouts/BookLayout.astro";
+
+import {
+  getPublishedBooks,
+  getBookArticles,
+  type Book,
+} from "../../../utils/books";
+
+import { getPublishedArticles, type Article } from "../../../utils/articles";
+
+export const getStaticPaths = (async () => {
+  const books = await getPublishedBooks();
+  const articles = await getPublishedArticles();
+
+  return books.map((book) => ({
+    params: {
+      book: book.id,
+    },
+    props: {
+      book,
+      articles: getBookArticles(book, articles),
+    },
+  }));
+}) satisfies GetStaticPaths;
+
+interface Props {
+  book: Book;
+  articles: Article[];
+}
+
+const { book, articles } = Astro.props;
+---
+
+<BookLayout book={book} articles={articles} />

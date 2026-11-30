@@ -5,6 +5,8 @@ import TaxonomyArticleList from "../../../components/taxonomy/TaxonomyArticleLis
 
 import { getPublishedArticles } from "../../../utils/articles";
 
+import { getPublishedBooks } from "../../../utils/books";
+
 import {
   buildTaxonomy,
   getArticlesByCollection,
@@ -17,7 +19,9 @@ import type { Article } from "../../../utils/articles";
 
 export async function getStaticPaths() {
   const articles = await getPublishedArticles();
-  const taxonomy = buildTaxonomy(articles);
+  const books = await getPublishedBooks();
+
+  const taxonomy = buildTaxonomy(articles, books);
 
   return taxonomy.collections.map((collection) => ({
     params: {

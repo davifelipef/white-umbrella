@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { Article } from "../../src/utils/articles";
+import type { Book } from "../../src/utils/books";
 
 import {
     buildTaxonomy,
@@ -36,6 +37,33 @@ function createArticle(
             language: "pt-BR",
             tags: [],
             legacyCategories: [],
+            ...metadata,
+        },
+    };
+}
+
+function createBook(
+    id: string,
+    metadata: Partial<Book["data"]> = {}
+): Book {
+    return {
+        id,
+        collection: "books",
+        body: "",
+        data: {
+            title: `Livro ${id}`,
+            description: "Descrição de teste.",
+            franchise: "Silent Hill",
+            games: [],
+            coverImageAlt: "",
+            translationCredits: [],
+            contents: [
+                {
+                    title: "Capítulo de teste",
+                    article: "capitulo-teste",
+                },
+            ],
+            draft: false,
             ...metadata,
         },
     };
@@ -87,6 +115,7 @@ describe("buildTaxonomy", () => {
             franchises: [],
             games: [],
             collections: [],
+            books: [],
         });
     });
 
@@ -181,6 +210,7 @@ describe("buildTaxonomy", () => {
             franchises: [],
             games: [],
             collections: [],
+            books: [],
         });
     });
 
@@ -315,6 +345,7 @@ describe("Validação da taxonomia", () => {
     it.each([
         "Jogos",
         "Coleções",
+        "Livros",
         "Outras Franquias",
     ])('rejeita o slug reservado de "%s"', (franchise) => {
         expect(() =>
@@ -526,5 +557,235 @@ describe("Consultas da taxonomia", () => {
                 "Resident Evil Archives"
             )
         ).toHaveLength(1);
+    });
+});
+
+describe("Integração dos livros à taxonomia", () => {
+    const books: Book[] = [
+        createBook("livro-das-memorias-perdidas", {
+            title: "Livro das Memórias Perdidas",
+            franchise: "Silent Hill",
+            games: [
+                "Silent Hill",
+                "Silent Hill 2",
+                "Silent Hill 3",
+            ],
+        }),
+
+        createBook("resident-evil-archives", {
+            title: "Resident Evil Archives",
+            franchise: "Resident Evil",
+            games: [
+                "Resident Evil/Biohazard",
+                "Resident Evil 2",
+            ],
+        }),
+
+        createBook("livro-rascunho", {
+            title: "Livro em Rascunho",
+            franchise: "Franquia de Rascunho",
+            games: ["Jogo de Rascunho"],
+            draft: true,
+        }),
+    ];
+
+    it("inclui os livros publicados na taxonomia", () => {
+        const taxonomy = buildTaxonomy(articles, books);
+
+        expect(taxonomy.books).toHaveLength(2);
+    });
+
+    it("ordena os livros alfabeticamente", () => {
+        const taxonomy = buildTaxonomy(
+            articles,
+            [...books].reverse()
+        );
+
+        expect(
+            taxonomy.books.map((book) => book.data.title)
+        ).toEqual([
+            "Livro das Memórias Perdidas",
+            "Resident Evil Archives",
+        ]);
+    });
+
+    it("ignora livros em rascunho", () => {
+        const taxonomy = buildTaxonomy(articles, books);
+
+        expect(
+            taxonomy.books.some(
+                (book) => book.id === "livro-rascunho"
+            )
+        ).toBe(false);
+
+        expect(
+            getFranchiseBySlug(
+                taxonomy,
+                "franquia-de-rascunho"
+            )
+        ).toBeUndefined();
+
+        expect(
+            getGameBySlug(
+                taxonomy,
+                "jogo-de-rascunho"
+            )
+        ).toBeUndefined();
+    });
+
+    it("registra jogos associados exclusivamente a livros", () => {
+        const taxonomy = buildTaxonomy(articles, books);
+
+        expect(
+            getGameBySlug(taxonomy, "silent-hill")
+        ).toMatchObject({
+            name: "Silent Hill",
+            franchise: "Silent Hill",
+        });
+
+        expect(
+            getGameBySlug(taxonomy, "silent-hill-3")
+        ).toMatchObject({
+            name: "Silent Hill 3",
+            franchise: "Silent Hill",
+        });
+    });
+
+    it("não duplica jogos associados a livros e publicações", () => {
+        const taxonomy = buildTaxonomy(articles, books);
+
+        expect(
+            taxonomy.games.filter(
+                (game) => game.name === "Silent Hill 2"
+            )
+        ).toHaveLength(1);
+
+        expect(taxonomy.games).toHaveLength(6);
+    });
+
+    it("registra franquias associadas exclusivamente a livros", () => {
+        const taxonomy = buildTaxonomy([], [
+            createBook("livro-dino-crisis", {
+                franchise: "Dino Crisis",
+                games: ["Dino Crisis 2"],
+            }),
+        ]);
+
+        expect(
+            getFranchiseBySlug(taxonomy, "dino-crisis")
+        ).toMatchObject({
+            name: "Dino Crisis",
+        });
+
+        expect(
+            getGameBySlug(taxonomy, "dino-crisis-2")
+        ).toMatchObject({
+            name: "Dino Crisis 2",
+            franchise: "Dino Crisis",
+        });
+    });
+
+    it("não registra livros como coleções", () => {
+        const taxonomy = buildTaxonomy([], books);
+
+        expect(taxonomy.collections).toEqual([]);
+        expect(taxonomy.books).toHaveLength(2);
+    });
+
+    it("preserva as coleções convencionais", () => {
+        const taxonomy = buildTaxonomy(articles, books);
+
+        expect(taxonomy.collections).toHaveLength(3);
+    });
+
+    it("remove espaços excedentes dos metadados dos livros", () => {
+        const taxonomy = buildTaxonomy([], [
+            createBook("espacos", {
+                franchise: " Silent Hill ",
+                games: [" Silent Hill 3 "],
+            }),
+        ]);
+
+        expect(taxonomy.franchises[0]?.name).toBe(
+            "Silent Hill"
+        );
+
+        expect(taxonomy.games[0]?.name).toBe(
+            "Silent Hill 3"
+        );
+    });
+
+    it("rejeita livros sem franquia", () => {
+        expect(() =>
+            buildTaxonomy([], [
+                createBook("invalido", {
+                    franchise: "",
+                }),
+            ])
+        ).toThrow(/Livro sem franquia/);
+    });
+
+    it("rejeita jogos inválidos associados a livros", () => {
+        expect(() =>
+            buildTaxonomy([], [
+                createBook("invalido", {
+                    games: [" "],
+                }),
+            ])
+        ).toThrow(/Jogo inválido/);
+    });
+
+    it("rejeita publicações associadas a livros sem franquia", () => {
+        expect(() =>
+            buildTaxonomy([
+                createArticle("invalido", {
+                    book: "livro-teste",
+                }),
+            ])
+        ).toThrow(/sem franquia/);
+    });
+
+    it("detecta conflitos entre jogos de livros e publicações", () => {
+        expect(() =>
+            buildTaxonomy(articles, [
+                createBook("invalido", {
+                    franchise: "Silent Hill",
+                    games: ["Resident Evil 2"],
+                }),
+            ])
+        ).toThrow(/Associação inconsistente/);
+    });
+
+    it("detecta colisões de slugs entre jogos de livros e publicações", () => {
+        expect(() =>
+            buildTaxonomy(articles, [
+                createBook("invalido", {
+                    franchise: "Resident Evil",
+                    games: ["Resident Evil"],
+                }),
+            ])
+        ).toThrow(/Colisão de slugs/);
+    });
+
+    it("rejeita franquias de livros com slugs reservados", () => {
+        expect(() =>
+            buildTaxonomy([], [
+                createBook("invalido", {
+                    franchise: "Livros",
+                }),
+            ])
+        ).toThrow(/Slug reservado/);
+    });
+
+    it("ignora metadados inválidos em livros em rascunho", () => {
+        expect(() =>
+            buildTaxonomy([], [
+                createBook("rascunho-invalido", {
+                    franchise: "",
+                    games: [""],
+                    draft: true,
+                }),
+            ])
+        ).not.toThrow();
     });
 });

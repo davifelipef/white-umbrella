@@ -20,7 +20,7 @@ legacyCategories:
 - Livros Traduzidos
 - Silent Hill
 franchise: Silent Hill
-collection: Livro das Memórias Perdidas
+book: 'livro-das-memorias-perdidas'
 ---
 
 Harry, que aparece no primeiro jogo como o protagonista, é o pai de Heather (Cheryl), a heroína de Silent Hill 3. Vamos olhar novamente para cada aspecto da história que se tornou o ponto inicial para todos os eventos que ocorrem depois na cidade de Silent Hill.

@@ -1,9 +1,18 @@
 ---
 import TaxonomyLayout from "../../../layouts/TaxonomyLayout.astro";
 import TaxonomySection from "../../../components/taxonomy/TaxonomySection.astro";
+import TaxonomyGrid from "../../../components/taxonomy/TaxonomyGrid.astro";
 import TaxonomyArticleList from "../../../components/taxonomy/TaxonomyArticleList.astro";
 
+import BookCard from "../../../components/books/BookCard.astro";
+
 import { getPublishedArticles } from "../../../utils/articles";
+
+import {
+  getPublishedBooks,
+  getBooksByGame,
+  type Book,
+} from "../../../utils/books";
 
 import { buildTaxonomy, getArticlesByGame } from "../../../utils/taxonomy";
 
@@ -14,7 +23,9 @@ import type { Article } from "../../../utils/articles";
 
 export async function getStaticPaths() {
   const articles = await getPublishedArticles();
-  const taxonomy = buildTaxonomy(articles);
+  const books = await getPublishedBooks();
+
+  const taxonomy = buildTaxonomy(articles, books);
 
   return taxonomy.games.map((game) => ({
     params: {
@@ -23,6 +34,7 @@ export async function getStaticPaths() {
     props: {
       game,
       articles: getArticlesByGame(articles, game.name),
+      books: getBooksByGame(taxonomy.books, game.name),
     },
   }));
 }
@@ -30,13 +42,18 @@ export async function getStaticPaths() {
 interface Props {
   game: Game;
   articles: Article[];
+  books: Book[];
 }
 
-const { game, articles } = Astro.props;
+const { game, articles, books } = Astro.props;
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, "");
 
 const franchise = getFranchise(game.franchise);
+
+const standaloneArticles = articles.filter(
+  (article) => !article.data.book?.trim(),
+);
 
 const breadcrumbs = [
   {
@@ -64,11 +81,27 @@ breadcrumbs.push({
   breadcrumbs={breadcrumbs}
   count={articles.length}
 >
-  <TaxonomySection
-    title="Publicações"
-    description="Explore as publicações relacionadas a este jogo."
-    id="publicacoes"
-  >
-    <TaxonomyArticleList articles={articles} />
-  </TaxonomySection>
+  {books.length > 0 && (
+    <TaxonomySection
+      title="Livros Traduzidos"
+      description="Explore os livros, guias oficiais, novelizações e outras obras relacionadas a este jogo."
+      id="livros-traduzidos"
+    >
+      <TaxonomyGrid columns={3}>
+        {books.map((book) => (
+          <BookCard book={book} />
+        ))}
+      </TaxonomyGrid>
+    </TaxonomySection>
+  )}
+
+  {(standaloneArticles.length > 0 || books.length === 0) && (
+    <TaxonomySection
+      title="Publicações"
+      description="Explore as publicações relacionadas a este jogo."
+      id="publicacoes"
+    >
+      <TaxonomyArticleList articles={standaloneArticles} />
+    </TaxonomySection>
+  )}
 </TaxonomyLayout>
