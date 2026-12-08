@@ -6,7 +6,7 @@ author: Davi Felipe
 pubDate: "2022-07-15"
 heroImageAlt: ""
 featured: false
-draft: false
+draft: true
 tags:
   - Eileen Galvin
   - Silent Hill
@@ -16,9 +16,9 @@ originalUrl: https://whiteumbrellafiles.wordpress.com/2022/07/15/o-primeiro-enco
 legacyCategories:
   - Outro Tomo Carmesim
   - Silent Hill
-franchise: 'Silent Hill'
-game: 'Silent Hill 4: The Room'
-collection: 'Outro Tomo Carmesim'
+franchise: "Silent Hill"
+game: "Silent Hill 4: The Room"
+collection: "Outro Tomo Carmesim"
 ---
 
 Havia um jovem deitado em seu surrado saco de dormir na passagem da Estação South Ashfield quando uma criança de cerca de 5 anos passou por ali. Ela estava segurando na mão de sua mãe. A criança vestia roupas muito bonitas. Ela também tinha olhos lindos.
@@ -40,5 +40,3 @@ Elas pareciam muito felizes... isso fez ele chorar e ele não conseguiu fazer su
 
 "Mamãe, você acha que ele vai gostar disso?" perguntou Eileen.  
 "É claro que vai. Ele vai amar porque foi você que escolheu." respondeu sua mãe.
-
-[Voltar ao Índice de Outro Tomo Carmesim](https://whiteumbrellafiles.wordpress.com/silent-hill-indice-de-conteudos/outro-tomo-carmesim/)

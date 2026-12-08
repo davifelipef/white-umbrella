@@ -19,12 +19,12 @@ legacyCategories:
 - Outro Tomo Carmesim
 - Silent Hill
 franchise: Silent Hill
-collection: Outro Tomo Carmesim
 game: 'Silent Hill 4: The Room'
+book: 'outro-tomo-carmesim'
 ---
 
 Havia um jovem deitado em seu surrado saco de dormir na passagem da Estação South Ashfield quando uma criança de cerca de 5 anos passou por ali. Ela estava segurando na mão de sua mãe. A criança vestia roupas muito bonitas. Ela também tinha olhos lindos.
-![Eileen Galvin ](https://whiteumbrellafiles.wordpress.com/wp-content/uploads/2013/10/act_053197720909134066528.jpg)
+![Eileen Galvin](../../assets/articles/silent-hill/outro-tomo-carmesim/eileen-galvin.webp)
 
 "... Eileen, não olhe pra ele..." sussurrou a mãe dela.
 "Por que não, mamãe?" perguntou Eileen. Ela se soltou da mão de sua mãe e se aproximou do homem que estava deitado.
